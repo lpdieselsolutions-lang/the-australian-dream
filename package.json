@@ -1,0 +1,23 @@
+{
+  "name": "the-australian-dream",
+  "version": "1.0.0",
+  "description": "A 2D side-scroller about a backpacker's real life in Australia",
+  "scripts": {
+    "start": "npx http-server -c-1 -p 8080 ."
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lpdieselsolutions-lang/the-australian-dream.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/lpdieselsolutions-lang/the-australian-dream/issues"
+  },
+  "homepage": "https://github.com/lpdieselsolutions-lang/the-australian-dream#readme",
+  "dependencies": {
+    "phaser": "^3.90.0"
+  },
+  "private": true
+}
