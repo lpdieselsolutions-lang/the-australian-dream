@@ -1,0 +1,142 @@
+{
+  "id": "the-visa",
+  "number": 1,
+  "title": "The Visa",
+  "currency": "EUR",
+  "startMoney": 0,
+  "coinValue": 25,
+  "brokeText": "",
+  "intro": [
+    "Every big move starts with a small, slightly terrifying click.",
+    "The Working Holiday Visa for Australia. One year. Work, travel, figure it out as you go.",
+    "Price tag: €500.\n\nTime to save up."
+  ],
+  "outro": [
+    "Visa granted.\n\nJust like that, a whole country said: alright mate, come on over.",
+    "Next stop was not home though. First, a detour through Vietnam..."
+  ],
+  "zones": [
+    { "from": 0, "theme": "nl", "name": "Back home: grey skies, big plans", "speed": 0, "enterText": "Collect €500 for the Working Holiday Visa. Stomp the bills before they eat your savings." }
+  ],
+  "blocks": [
+    { "rows": [
+      "..........",
+      "..........",
+      "..........",
+      ".P........",
+      "##########",
+      "##########" ] },
+    { "rows": [
+      "...c.c.c....",
+      "..======....",
+      "............",
+      "............",
+      ".........b..",
+      "############",
+      "############" ] },
+    { "rows": [
+      "...........",
+      "....M......",
+      "...===.....",
+      "...........",
+      "...........",
+      "..c.....c..",
+      "..=..J..=..",
+      "...........",
+      "###########",
+      "###########" ] },
+    { "rows": [
+      ".....f.......",
+      ".............",
+      "..c.c.c......",
+      ".......c.c...",
+      ".............",
+      ".............",
+      "....b....b...",
+      "#####...#####",
+      "#####...#####" ] },
+    { "rows": [
+      "..........",
+      ".....c....",
+      "....===...",
+      ".c........",
+      ".==.......",
+      "..........",
+      ".......K..",
+      "##########",
+      "##########" ] },
+    { "rows": [
+      "....c.c.c.c...",
+      "....=======...",
+      "..............",
+      "..........M...",
+      ".f.....=====..",
+      "..............",
+      "..b......b....",
+      "##############",
+      "##############" ] },
+    { "rows": [
+      ".c......c..",
+      ".==....==..",
+      "...........",
+      "...........",
+      "....J......",
+      "###....####",
+      "###....####" ] },
+    { "rows": [
+      "..............",
+      "...c.c.c......",
+      "...=====...f..",
+      "..............",
+      "..........c.c.",
+      ".........====.",
+      "..............",
+      ".b...b........",
+      "##############",
+      "##############" ] },
+    { "rows": [
+      "..M.......",
+      ".===......",
+      "..........",
+      "..........",
+      "....c.c...",
+      "..........",
+      "........K.",
+      "##########",
+      "##########" ] },
+    { "rows": [
+      "...............",
+      "..c.c..........",
+      "..===..........",
+      "..........G....",
+      "...............",
+      "###############",
+      "###############" ] }
+  ],
+  "enemies": [
+    { "key": "b", "sprite": "bill", "speed": 55, "cost": 25, "fly": false, "range": 0, "hitText": "An energy bill hit you. Saving money is hard.", "stompText": "Bill paid!", "harmlessIf": "", "friendlyText": "" },
+    { "key": "f", "sprite": "paper", "speed": 70, "cost": 0, "fly": true, "range": 140, "hitText": "Paperwork! Health declaration, bank statements, passport copies...", "stompText": "Filed.", "harmlessIf": "", "friendlyText": "" }
+  ],
+  "objects": [
+    { "key": "J", "sprite": "nl_shop", "label": "Extra shift\n+€75", "once": true,
+      "actions": [
+        { "op": "money", "amount": 75 },
+        { "op": "say", "text": "Double shift done. Feet hurt, wallet happy.", "color": "#9ef01a" }
+      ] }
+  ],
+  "postcards": [
+    { "tag": "good", "text": "The first time I said it out loud: \"I'm going to Australia.\" It sounded made up. Then it didn't." },
+    { "tag": "bad", "text": "Saying no to nights out to save. Every euro had a job, and that job was a kangaroo-shaped dream." },
+    { "tag": "ugly", "text": "Filling in visa forms at 1am, googling every second question just to be sure." }
+  ],
+  "goal": {
+    "sprite": "visa_office",
+    "label": "Working Holiday Visa\nApplication: €500",
+    "requireMoney": 500,
+    "requireMoneyText": "The visa costs €500. You have {money}. Keep saving!",
+    "requireFlag": "",
+    "requireFlagText": "",
+    "onReach": [ { "op": "money", "amount": -500 } ],
+    "successText": "VISA GRANTED! Subclass 417. Australia, here I come."
+  }
+}

@@ -1,0 +1,171 @@
+using UnityEngine;
+
+namespace AD
+{
+    /// The backpacker. Tight platformer controls: acceleration, coyote time, jump buffering,
+    /// variable jump height, faster falling, squash and stretch, and a hurt knockback.
+    [RequireComponent(typeof(Rigidbody2D), typeof(BoxCollider2D))]
+    public class PlayerController2D : MonoBehaviour
+    {
+        [Header("Movement")]
+        public float runSpeed = 7f;
+        public float accel = 60f;
+        public float decel = 70f;
+        public float airControl = 0.75f;
+        [Header("Jump")]
+        public float jumpHeight = 4.3f;
+        public float gravity = 42f;
+        public float fallMultiplier = 1.6f;
+        public float jumpCutMultiplier = 2.6f;
+        public float coyoteTime = 0.1f;
+        public float jumpBuffer = 0.12f;
+        public float maxFall = 22f;
+
+        public float SpeedMultiplier { get; set; } = 1f;
+        public bool Frozen { get; set; }
+        public bool Grounded { get; private set; }
+        public Vector2 Velocity => _rb.linearVelocity;
+
+        Rigidbody2D _rb;
+        BoxCollider2D _col;
+        SpriteRenderer _sr;
+        Transform _visual;
+        Sprite[] _walk;
+        Sprite _idle, _jump;
+
+        float _coyote, _buffer, _invuln, _animT, _hurtLock;
+        bool _jumping;
+        Vector3 _squash = Vector3.one;
+        int _groundMask;
+
+        public void Init(Sprite idle, Sprite[] walk, Sprite jump)
+        {
+            _idle = idle; _walk = walk; _jump = jump;
+            _rb = GetComponent<Rigidbody2D>();
+            _col = GetComponent<BoxCollider2D>();
+            _rb.gravityScale = 0;
+            _rb.freezeRotation = true;
+            _rb.interpolation = RigidbodyInterpolation2D.Interpolate;
+            _rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+            _col.size = new Vector2(0.9f, 1.55f);
+            _col.offset = new Vector2(0, 0.78f);
+            var mat = new PhysicsMaterial2D("player") { friction = 0, bounciness = 0 };
+            _col.sharedMaterial = mat;
+
+            _visual = new GameObject("Visual").transform;
+            _visual.SetParent(transform, false);
+            _sr = _visual.gameObject.AddComponent<SpriteRenderer>();
+            _sr.sprite = idle;
+            _sr.sortingOrder = 20;
+            _groundMask = LayerMask.GetMask("Default");
+        }
+
+        public bool Invulnerable => _invuln > 0;
+
+        void Update()
+        {
+            if (_rb == null) return;
+            if (Frozen) { _rb.linearVelocity = Vector2.zero; Animate(0); return; }
+
+            _invuln -= Time.deltaTime;
+            _hurtLock -= Time.deltaTime;
+            Grounded = CheckGround();
+            _coyote = Grounded ? coyoteTime : _coyote - Time.deltaTime;
+            _buffer = Controls.JumpPressed ? jumpBuffer : _buffer - Time.deltaTime;
+
+            var v = _rb.linearVelocity;
+            float input = _hurtLock > 0 ? 0 : Controls.Horizontal;
+            float target = input * runSpeed * SpeedMultiplier;
+            float rate = (Mathf.Abs(target) > 0.01f ? accel : decel) * (Grounded ? 1 : airControl);
+            v.x = Mathf.MoveTowards(v.x, target, rate * Time.deltaTime);
+
+            if (_buffer > 0 && _coyote > 0)
+            {
+                v.y = Mathf.Sqrt(2 * gravity * jumpHeight);
+                _buffer = 0; _coyote = 0; _jumping = true;
+                _squash = new Vector3(0.75f, 1.3f, 1);
+                Sfx.Play("jump", 0.35f);
+                Fx.Dust(transform.position, 4);
+            }
+
+            float g = gravity;
+            if (v.y < 0) g *= fallMultiplier;
+            else if (_jumping && !Controls.JumpHeld) g *= jumpCutMultiplier;
+            v.y = Mathf.Max(v.y - g * Time.deltaTime, -maxFall);
+            if (v.y <= 0) _jumping = false;
+
+            _rb.linearVelocity = v;
+            if (Mathf.Abs(input) > 0.01f) _sr.flipX = input < 0;
+            Animate(v.x);
+        }
+
+        bool _wasGrounded;
+        bool CheckGround()
+        {
+            if (_rb.linearVelocity.y > 0.1f) { _wasGrounded = false; return false; }
+            var b = _col.bounds;
+            bool g = false;
+            var hits = Physics2D.BoxCastAll(new Vector2(b.center.x, b.min.y + 0.1f), new Vector2(b.size.x * 0.9f, 0.1f), 0, Vector2.down, 0.12f, _groundMask);
+            foreach (var hit in hits)
+            {
+                if (hit.collider == null || hit.collider.isTrigger || hit.collider.attachedRigidbody == _rb) continue;
+                if (hit.collider.GetComponent<Enemy2D>() != null) continue;
+                // one-way platforms only count when we are above them
+                if (hit.collider.usedByEffector && b.min.y < hit.collider.bounds.max.y - 0.15f) continue;
+                g = true; break;
+            }
+            if (g && !_wasGrounded)
+            {
+                _squash = new Vector3(1.3f, 0.75f, 1);
+                Fx.Dust(transform.position, 3);
+            }
+            _wasGrounded = g;
+            return g;
+        }
+
+        void Animate(float vx)
+        {
+            if (_sr == null) return;
+            if (!Grounded) _sr.sprite = _jump;
+            else if (Mathf.Abs(vx) > 0.3f)
+            {
+                _animT += Time.deltaTime * Mathf.Abs(vx) * 1.4f;
+                _sr.sprite = _walk[(int)_animT % _walk.Length];
+            }
+            else { _sr.sprite = _idle; _animT = 0; }
+
+            _squash = Vector3.Lerp(_squash, Vector3.one, Time.deltaTime * 12f);
+            float breathe = Grounded && Mathf.Abs(vx) < 0.3f ? 1 + Mathf.Sin(Time.time * 3f) * 0.02f : 1;
+            _visual.localScale = new Vector3(_squash.x, _squash.y * breathe, 1);
+            _sr.color = _invuln > 0 && Mathf.Repeat(Time.time * 12, 1) < 0.5f ? new Color(1, 1, 1, 0.35f) : Color.white;
+        }
+
+        public void Bounce(float height = 2.5f)
+        {
+            var v = _rb.linearVelocity;
+            v.y = Mathf.Sqrt(2 * gravity * height) * (Controls.JumpHeld ? 1.25f : 1f);
+            _rb.linearVelocity = v;
+            _jumping = true;
+            _squash = new Vector3(0.8f, 1.25f, 1);
+        }
+
+        public void Hurt(Vector2 from)
+        {
+            _invuln = 1.4f;
+            _hurtLock = 0.3f;
+            float dir = Mathf.Sign(transform.position.x - from.x);
+            if (dir == 0) dir = -1;
+            _rb.linearVelocity = new Vector2(dir * 8f, 9f);
+            _squash = new Vector3(1.2f, 0.8f, 1);
+            Sfx.Play("hurt", 0.4f);
+            CameraFollow2D.Shake(0.25f, 0.2f);
+        }
+
+        public void Teleport(Vector2 pos)
+        {
+            transform.position = pos;
+            _rb.position = pos;
+            _rb.linearVelocity = Vector2.zero;
+        }
+    }
+}

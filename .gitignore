@@ -1,2 +1,21 @@
-node_modules/
+# Unity generated folders (rebuilt automatically when the project opens)
+AustralianDream/[Ll]ibrary/
+AustralianDream/[Tt]emp/
+AustralianDream/[Oo]bj/
+AustralianDream/[Bb]uild/
+AustralianDream/[Bb]uilds/
+AustralianDream/[Ll]ogs/
+AustralianDream/[Uu]ser[Ss]ettings/
+AustralianDream/MemoryCaptures/
+AustralianDream/*.csproj
+AustralianDream/*.sln
+AustralianDream/*.slnx
+AustralianDream/.vs/
+AustralianDream/.idea/
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
 .DS_Store
+Thumbs.db
+desktop.ini
+node_modules/
