@@ -32,9 +32,24 @@ namespace AD
                 s = Resources.Load<Sprite>($"Sprites/{f}/{name}");
                 if (s != null) break;
             }
-            if (s == null) Debug.LogWarning($"Missing sprite '{name}'");
+            if (s == null)
+            {
+                Debug.LogWarning($"Missing sprite '{name}', using a placeholder");
+                s = Placeholder(name);
+            }
             Cache[name] = s;
             return s;
+        }
+
+        /// A plain coloured block so a missing picture never breaks the level.
+        static Sprite Placeholder(string name)
+        {
+            var tex = new Texture2D(24, 32) { filterMode = FilterMode.Point };
+            var c = Color.HSVToRGB(Mathf.Abs(name.GetHashCode() % 100) / 100f, 0.5f, 0.9f);
+            for (int y = 0; y < 32; y++) for (int x = 0; x < 24; x++)
+                tex.SetPixel(x, y, x == 0 || y == 0 || x == 23 || y == 31 ? Color.black : c);
+            tex.Apply();
+            return Sprite.Create(tex, new Rect(0, 0, 24, 32), new Vector2(0.5f, 0), 16);
         }
 
         public static Sprite Background(string name) => Resources.Load<Sprite>($"Backgrounds/{name}");

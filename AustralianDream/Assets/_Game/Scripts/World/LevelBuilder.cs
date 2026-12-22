@@ -109,6 +109,7 @@ namespace AD
             var things = new GameObject("Things").transform;
             things.SetParent(lv.root, false);
             int postcardIdx = 0;
+            var orders = new Dictionary<char, int>();
             bool spawnSet = false;
             lv.spawn = new Vector2(1.5f, lv.groundY);
             for (int r = 0; r < lv.height; r++)
@@ -152,6 +153,8 @@ namespace AD
                             if (od == null) break;
                             var it = Spawn<Interactable>(things, od.sprite, bottom);
                             it.obj = od;
+                            it.order = orders.TryGetValue(k, out var n) ? n : 0;
+                            orders[k] = it.order + 1;
                             it.Init(Art.Get(od.sprite), od.label, false);
                         }
                         break;

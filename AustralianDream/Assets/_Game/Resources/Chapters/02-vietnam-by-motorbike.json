@@ -1,0 +1,436 @@
+{
+  "id": "vietnam-by-motorbike",
+  "number": 2,
+  "title": "Vietnam by Motorbike",
+  "currency": "AUD",
+  "startMoney": 700,
+  "coinValue": 5,
+  "vehicle": "motorbike",
+  "cutsceneAfter": "flight-to-sydney",
+  "brokeText": "Out of cash in the middle of Vietnam. Back to Saigon to start the ride again.",
+  "intro": [
+    "Thailand. Cambodia. Then Vietnam.\n\nI was having the time of my life.",
+    "In Ho Chi Minh City I bought a motorbike. Older than me, louder than me, and it broke down about once a day.",
+    "The plan: ride north, all the way up the country. Then Bali. Then, one day, Australia.",
+    "Ride right. Space to jump, Shift to go full throttle."
+  ],
+  "outro": [
+    "Hanoi. Thousands of kilometres, four motorbikes, zero regrets.",
+    "Then the plan fell apart. New rules meant I couldn't fly to Bali.\n\nThe only flight that worked was a last-minute one to Sydney. It cost me a fortune.",
+    "So that was that. Australia, ready or not."
+  ],
+  "zones": [
+    {
+      "from": 0,
+      "theme": "hcmc",
+      "name": "Ho Chi Minh City: a million scooters",
+      "speed": 0,
+      "enterText": "Beep beep! Weave through the traffic and get out of the city."
+    },
+    {
+      "from": 53,
+      "theme": "vietnam",
+      "name": "The countryside: rice fields and buffalo",
+      "speed": 0,
+      "enterText": "Open road at last. Watch out for buffalo. They do not move for anyone."
+    },
+    {
+      "from": 96,
+      "theme": "muine",
+      "name": "Mui Ne: red dunes and the beach",
+      "speed": 0,
+      "enterText": "Mui Ne. Sand, sea, and two other backpackers with motorbikes..."
+    },
+    {
+      "from": 140,
+      "theme": "north",
+      "name": "Riding north: mountains and monsoon",
+      "speed": 0,
+      "enterText": "All the way north. Rain, mountain passes and the best views of your life."
+    },
+    {
+      "from": 184,
+      "theme": "hcmc",
+      "name": "Hanoi: end of the road",
+      "speed": 0,
+      "enterText": "Hanoi! Check your Bali flight at the travel agent, then head to the airport."
+    }
+  ],
+  "blocks": [
+    {
+      "rows": [
+        "............",
+        "............",
+        ".P.....B....",
+        "############",
+        "############"
+      ]
+    },
+    {
+      "rows": [
+        "...c.c.c......",
+        "...=====......",
+        "..............",
+        "..............",
+        "......v....v..",
+        "##############",
+        "##############"
+      ]
+    },
+    {
+      "rows": [
+        "..........c.c.",
+        ".........====.",
+        "..c.c.........",
+        "..====........",
+        "..............",
+        ".....F....v...",
+        "###...########",
+        "###...########"
+      ]
+    },
+    {
+      "rows": [
+        ".............",
+        "..M..........",
+        ".===.....c.c.",
+        "........====.",
+        ".............",
+        "...v.........",
+        "#############",
+        "#############"
+      ]
+    },
+    {
+      "rows": [
+        "..............",
+        "..............",
+        "..c.c.c.......",
+        "..=====.......",
+        "..........w...",
+        "##############",
+        "##############"
+      ]
+    },
+    {
+      "rows": [
+        "....r.........",
+        "..............",
+        "..........c.c.",
+        ".........====.",
+        "..c.c.........",
+        ".=====........",
+        "....k.....H...",
+        "##....########",
+        "##....########"
+      ]
+    },
+    {
+      "rows": [
+        "...............",
+        "..c.c.c........",
+        "..=====....M...",
+        "..........===..",
+        "...............",
+        "...w......k..K.",
+        "###############",
+        "###############"
+      ]
+    },
+    {
+      "rows": [
+        "..............",
+        "..............",
+        "...c.c.c......",
+        "...=====......",
+        "...........B..",
+        "##############",
+        "##############"
+      ]
+    },
+    {
+      "rows": [
+        "................",
+        "................",
+        "..c.c...........",
+        ".====...........",
+        "..........J.....",
+        "################",
+        "################"
+      ]
+    },
+    {
+      "rows": [
+        "...r..........",
+        "..............",
+        "..c.c.c.......",
+        "..=====....c.c",
+        "..........====",
+        "..............",
+        "...k....M.....",
+        "####...#######",
+        "####...#######"
+      ]
+    },
+    {
+      "rows": [
+        "..............",
+        "..c.c.........",
+        "..===.........",
+        ".......c.c....",
+        "......====....",
+        "..............",
+        "..w.......F...",
+        "##############",
+        "##############"
+      ]
+    },
+    {
+      "rows": [
+        ".....r..........",
+        "................",
+        "...c.c.c........",
+        "...=====...c.c..",
+        "..........====..",
+        "................",
+        ".k.....w.....K..",
+        "###...##########",
+        "###...##########"
+      ]
+    },
+    {
+      "rows": [
+        "..............",
+        "..c.c.c.......",
+        ".=====........",
+        "..........M...",
+        ".........===..",
+        "..............",
+        "...v......R...",
+        "##############",
+        "##############"
+      ]
+    },
+    {
+      "rows": [
+        "..................",
+        "..................",
+        "...T..........G...",
+        "##################",
+        "##################"
+      ]
+    }
+  ],
+  "enemies": [
+    {
+      "key": "v",
+      "sprite": "scooter",
+      "speed": 110,
+      "cost": 0,
+      "hitText": "Beep beep! A scooter with a family of four on it. Nobody is upset.",
+      "stompText": "Xin loi!"
+    },
+    {
+      "key": "w",
+      "sprite": "buffalo",
+      "speed": 25,
+      "cost": 0,
+      "hitText": "A water buffalo. It does not care about your schedule.",
+      "stompText": "Moo?"
+    },
+    {
+      "key": "k",
+      "sprite": "chicken",
+      "speed": 140,
+      "cost": 0,
+      "hitText": "A chicken ran straight into your wheel. Somehow you apologise to it.",
+      "stompText": "Bawk!"
+    },
+    {
+      "key": "r",
+      "sprite": "raincloud",
+      "fly": true,
+      "speed": 60,
+      "range": 160,
+      "cost": 2,
+      "hitText": "Monsoon! Soaked to the bone. A$2 for a plastic poncho.",
+      "stompText": "Sun's out!"
+    }
+  ],
+  "objects": [
+    {
+      "key": "B",
+      "sprite": "banhmi_stall",
+      "label": "Banh mi\nA$2",
+      "once": false,
+      "actions": [
+        {
+          "op": "requireMoney",
+          "amount": 2,
+          "text": "Not even A$2 for a banh mi. Grab some coins."
+        },
+        {
+          "op": "money",
+          "amount": -2
+        },
+        {
+          "op": "sayOne",
+          "color": "#9ef01a",
+          "texts": [
+            "Best A$2 you will ever spend. Crunchy, spicy, perfect.",
+            "Another banh mi. You have a problem. It is a delicious problem.",
+            "The lady remembers you now. She adds extra chilli without asking."
+          ]
+        }
+      ]
+    },
+    {
+      "key": "F",
+      "sprite": "fuel_stall",
+      "label": "Petrol\nA$3",
+      "once": false,
+      "actions": [
+        {
+          "op": "requireMoney",
+          "amount": 3,
+          "text": "No money for petrol. Time to push."
+        },
+        {
+          "op": "money",
+          "amount": -3
+        },
+        {
+          "op": "sayOne",
+          "color": "#ffe8a3",
+          "texts": [
+            "Petrol from a vodka bottle at a roadside stall. Full tank: A$3.",
+            "Topped up. The bike coughs, thinks about it, and keeps going."
+          ]
+        }
+      ]
+    },
+    {
+      "key": "H",
+      "sprite": "hammock",
+      "label": "Hammock",
+      "once": false,
+      "actions": [
+        {
+          "op": "say",
+          "text": "Iced coffee in a hammock. Warm breeze. Nothing hurts here.",
+          "color": "#ffe8a3"
+        }
+      ]
+    },
+    {
+      "key": "J",
+      "sprite": "jack_sam",
+      "label": "Jack and Sam",
+      "once": true,
+      "actions": [
+        {
+          "op": "say",
+          "text": "Jack and Sam! Two backpackers with bikes and the same crazy plan. \"Ride north together?\" Obviously.",
+          "color": "#9ef01a"
+        },
+        {
+          "op": "flag",
+          "name": "crew"
+        },
+        {
+          "op": "hide"
+        },
+        {
+          "op": "follower",
+          "name": "jack"
+        },
+        {
+          "op": "follower",
+          "name": "sam"
+        }
+      ]
+    },
+    {
+      "key": "R",
+      "sprite": "mechanic",
+      "label": "Mechanic\nA$10",
+      "once": true,
+      "actions": [
+        {
+          "op": "requireMoney",
+          "amount": 10,
+          "text": "The chain is hanging off and you have no cash. Grab some coins."
+        },
+        {
+          "op": "money",
+          "amount": -10
+        },
+        {
+          "op": "say",
+          "text": "Third breakdown this week. The mechanic fixes it with a hammer and a smile. A$10.",
+          "color": "#ffe8a3"
+        }
+      ]
+    },
+    {
+      "key": "T",
+      "sprite": "travel_agency",
+      "label": "Travel agent\nBali flights",
+      "once": true,
+      "actions": [
+        {
+          "op": "say",
+          "text": "\"Sorry, you cannot fly to Bali. New rules.\" Plan B? There is no plan B.",
+          "color": "#ffb4a2"
+        },
+        {
+          "op": "flag",
+          "name": "baliDenied"
+        }
+      ]
+    }
+  ],
+  "postcards": [
+    {
+      "tag": "good",
+      "text": "Buying a motorbike for a few hundred bucks from a guy in a hostel. No papers. Big smile. What could go wrong?"
+    },
+    {
+      "tag": "good",
+      "text": "Mui Ne. Meeting Jack and Sam over cheap beers on the beach. By the end of the night we had a plan."
+    },
+    {
+      "tag": "ugly",
+      "text": "Riding through a mountain storm in flip-flops, laughing like idiots because there was nothing else to do."
+    },
+    {
+      "tag": "bad",
+      "text": "No Bali. A last-minute flight to Sydney that cost more than a month in Vietnam. Ouch."
+    }
+  ],
+  "goal": {
+    "sprite": "airport",
+    "label": "Airport\nLast-minute flight: A$600",
+    "requires": [
+      {
+        "op": "requireFlag",
+        "name": "crew",
+        "text": "Ride north alone? Go back to Mui Ne and meet the crew first."
+      },
+      {
+        "op": "requireFlag",
+        "name": "baliDenied",
+        "text": "You've got a flight to Bali! Check in at the travel agent first."
+      }
+    ],
+    "requireMoney": 600,
+    "requireMoneyText": "The flight to Sydney is A$600. You have {money}. Collect a bit more!",
+    "onReach": [
+      {
+        "op": "money",
+        "amount": -600
+      }
+    ],
+    "successText": "Boarding pass to Sydney. Not the plan, but here we go!"
+  }
+}

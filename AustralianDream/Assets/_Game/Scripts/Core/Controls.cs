@@ -30,6 +30,23 @@ namespace AD
             }
         }
 
+        public static bool DownPressed =>
+            (K != null && (K.sKey.wasPressedThisFrame || K.downArrowKey.wasPressedThisFrame)) ||
+            (G != null && G.dpad.down.wasPressedThisFrame);
+
+        public static bool LeftPressed =>
+            (K != null && (K.aKey.wasPressedThisFrame || K.leftArrowKey.wasPressedThisFrame)) ||
+            (G != null && G.dpad.left.wasPressedThisFrame);
+
+        public static bool RightPressed =>
+            (K != null && (K.dKey.wasPressedThisFrame || K.rightArrowKey.wasPressedThisFrame)) ||
+            (G != null && G.dpad.right.wasPressedThisFrame);
+
+        /// Hold Shift (or a gamepad shoulder button / right trigger) to sprint.
+        public static bool SprintHeld =>
+            (K != null && (K.leftShiftKey.isPressed || K.rightShiftKey.isPressed)) ||
+            (G != null && (G.rightShoulder.isPressed || G.leftShoulder.isPressed || G.rightTrigger.ReadValue() > 0.4f));
+
         public static bool JumpPressed =>
             (K != null && (K.spaceKey.wasPressedThisFrame || K.wKey.wasPressedThisFrame || K.upArrowKey.wasPressedThisFrame)) ||
             (G != null && G.buttonSouth.wasPressedThisFrame);

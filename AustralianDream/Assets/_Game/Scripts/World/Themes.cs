@@ -9,6 +9,7 @@ namespace AD
     public partial class Theme
     {
         public string background;     // Resources/Backgrounds/<name>
+        public string fallback;       // used while the background picture doesn't exist yet
         public float bgGround;        // how far up the picture (0..1) its street level sits
         public Color sky;
         public Color top, topLight, topDark;   // walking surface
@@ -43,6 +44,34 @@ namespace AD
                     top = C("#d9a066"), topLight = C("#f0c48a"), topDark = C("#a86b3c"),
                     body = C("#9c5a33"), bodyLight = C("#b8714a"), bodyDark = C("#5c321b"),
                     plank = C("#b5833f"), plankDark = C("#6b4520"), bricks = false
+                },
+                ["hcmc"] = new Theme
+                {
+                    background = "bg_hcmc", fallback = "bg_vietnam", bgGround = 0.12f, sky = C("#f2c58a"),
+                    top = C("#8f8a80"), topLight = C("#b3ada0"), topDark = C("#5f5b54"),
+                    body = C("#7a5a45"), bodyLight = C("#94705a"), bodyDark = C("#4a3426"),
+                    plank = C("#b5833f"), plankDark = C("#6b4520"), bricks = true
+                },
+                ["muine"] = new Theme
+                {
+                    background = "bg_muine", fallback = "bg_vietnam", bgGround = 0.18f, sky = C("#9fd8ee"),
+                    top = C("#d9773f"), topLight = C("#f0965a"), topDark = C("#a3532a"),
+                    body = C("#b8602f"), bodyLight = C("#cf7845"), bodyDark = C("#7a3d1c"),
+                    plank = C("#c9a46a"), plankDark = C("#7a5a30"), bricks = false
+                },
+                ["north"] = new Theme
+                {
+                    background = "bg_north", fallback = "bg_vietnam", bgGround = 0.12f, sky = C("#a9bcc4"),
+                    top = C("#5f9e4a"), topLight = C("#86c264"), topDark = C("#3b6b2c"),
+                    body = C("#6b5546"), bodyLight = C("#86705e"), bodyDark = C("#3e3128"),
+                    plank = C("#8d6a43"), plankDark = C("#4f3a22"), bricks = false
+                },
+                ["bondi"] = new Theme
+                {
+                    background = "bg_bondi", fallback = "bg_suburb", bgGround = 0.18f, sky = C("#8fd3f4"),
+                    top = C("#e8cf8f"), topLight = C("#f7e3ad"), topDark = C("#b89c5c"),
+                    body = C("#d4b46e"), bodyLight = C("#e6c987"), bodyDark = C("#9c8048"),
+                    plank = C("#c98d52"), plankDark = C("#6b4520"), bricks = false
                 },
                 ["suburb"] = new Theme
                 {

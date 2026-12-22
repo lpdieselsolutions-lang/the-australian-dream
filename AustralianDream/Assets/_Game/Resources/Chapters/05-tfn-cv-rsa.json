@@ -1,0 +1,361 @@
+{
+  "id": "tfn-cv-rsa",
+  "number": 5,
+  "title": "TFN, CV, RSA",
+  "currency": "AUD",
+  "startMoney": 200,
+  "coinValue": 10,
+  "brokeText": "Rent day beat you. Back to the start of the hunt.",
+  "hud": [
+    {
+      "label": "CVs",
+      "count": "cv"
+    },
+    {
+      "label": "CVs dropped",
+      "count": "dropped",
+      "target": 5
+    },
+    {
+      "label": "Bank account",
+      "flag": "bank"
+    },
+    {
+      "label": "TFN",
+      "flag": "tfn"
+    },
+    {
+      "label": "RSA",
+      "flag": "rsa"
+    }
+  ],
+  "intro": [
+    "To work in Australia you need a tax file number. To get one you need an address and an Australian bank account.",
+    "Then, apparently, you get a job by printing your CV on paper and walking into bars. One by one.",
+    "No online form. No LinkedIn. Just you, a stack of paper and a lot of awkward smiles.\n\nLet's go."
+  ],
+  "outro": [
+    "\"Can you start Friday? Trial shift.\"\n\nFive words that changed everything.",
+    "I had a bed, a job and a city that was slowly starting to feel like mine.",
+    "The Australian Dream was not a straight line. But it was starting to look like a dream after all."
+  ],
+  "zones": [
+    {
+      "from": 0,
+      "theme": "city",
+      "name": "Sydney CBD: paperwork and pubs",
+      "speed": 0,
+      "enterText": "Open a bank account, apply for your TFN, get your RSA and drop your CV at 5 bars. Rent is due every week!",
+      "drain": {
+        "every": 30,
+        "items": [
+          {
+            "amount": 60,
+            "text": "Rent day! A$60 to the share house kitty."
+          }
+        ]
+      }
+    }
+  ],
+  "blocks": [
+    {
+      "rows": [
+        "..............",
+        "..............",
+        ".P.....N......",
+        "##############",
+        "##############"
+      ]
+    },
+    {
+      "rows": [
+        "...c.c.c......",
+        "...=====......",
+        "..............",
+        "..............",
+        "........X.....",
+        "##############",
+        "##############"
+      ]
+    },
+    {
+      "rows": [
+        ".......e.......",
+        "...............",
+        "..c.c..........",
+        "..===.....M....",
+        ".........===...",
+        "...............",
+        "....i.....R....",
+        "#####...#######",
+        "#####...#######"
+      ]
+    },
+    {
+      "rows": [
+        "...............",
+        "..c.c.c.c......",
+        "..=======......",
+        "...............",
+        "...............",
+        "..........T....",
+        "###############",
+        "###############"
+      ]
+    },
+    {
+      "rows": [
+        "....c.c.c.......",
+        "....=====.......",
+        "................",
+        "................",
+        "..i.......B..K..",
+        "################",
+        "################"
+      ]
+    },
+    {
+      "rows": [
+        "..............",
+        "..M...........",
+        ".===..........",
+        "......c.c.c...",
+        "......=====...",
+        "..............",
+        "...i.....B....",
+        "##############",
+        "##############"
+      ]
+    },
+    {
+      "rows": [
+        ".....e..........",
+        "................",
+        "..c.c.c.........",
+        "..=====.........",
+        "..R........B....",
+        "####..##########",
+        "####..##########"
+      ]
+    },
+    {
+      "rows": [
+        "...........",
+        ".c.c.c.c...",
+        ".=======...",
+        "...........",
+        "...........",
+        "..i..B..M..",
+        "###########",
+        "###########"
+      ]
+    },
+    {
+      "rows": [
+        "..............",
+        "..............",
+        ".......B......",
+        "##############",
+        "##############"
+      ]
+    },
+    {
+      "rows": [
+        "..................",
+        "..................",
+        "..........G.......",
+        "##################",
+        "##################"
+      ]
+    }
+  ],
+  "enemies": [
+    {
+      "key": "i",
+      "sprite": "ibis",
+      "speed": 60,
+      "cost": 5,
+      "hitText": "A bin chicken stole your sausage roll. -A$5",
+      "stompText": "Bin chicken down!"
+    },
+    {
+      "key": "e",
+      "sprite": "email",
+      "fly": true,
+      "speed": 70,
+      "range": 160,
+      "cost": 0,
+      "hitText": "\"We've decided to move forward with other candidates.\"",
+      "stompText": "Deleted."
+    }
+  ],
+  "objects": [
+    {
+      "key": "N",
+      "sprite": "bank",
+      "label": "Bank\nOpen an account",
+      "once": true,
+      "actions": [
+        {
+          "op": "flag",
+          "name": "bank"
+        },
+        {
+          "op": "say",
+          "text": "Passport, address, a form in triplicate. Bank account: done. It has A$0 in it, but it's yours.",
+          "color": "#9ef01a"
+        }
+      ]
+    },
+    {
+      "key": "X",
+      "sprite": "visa_office",
+      "label": "Tax office\nApply for a TFN",
+      "once": true,
+      "actions": [
+        {
+          "op": "requireFlag",
+          "name": "bank",
+          "text": "\"Do you have an Australian bank account?\" Not yet. Back to the bank."
+        },
+        {
+          "op": "flag",
+          "name": "tfn"
+        },
+        {
+          "op": "say",
+          "text": "Tax file number application sent. \"It'll arrive by post in a few weeks.\" Good thing you have an address now.",
+          "color": "#9ef01a"
+        }
+      ]
+    },
+    {
+      "key": "R",
+      "sprite": "print_shop",
+      "label": "Print shop\n10 CVs: A$5",
+      "once": false,
+      "actions": [
+        {
+          "op": "requireMoney",
+          "amount": 5,
+          "text": "Not even A$5 for printing. Grab some coins."
+        },
+        {
+          "op": "money",
+          "amount": -5
+        },
+        {
+          "op": "count",
+          "name": "cv",
+          "amount": 10
+        },
+        {
+          "op": "say",
+          "text": "10 fresh CVs. Still warm. Smells like ambition.",
+          "color": "#9ef01a"
+        }
+      ]
+    },
+    {
+      "key": "T",
+      "sprite": "rsa_office",
+      "label": "RSA course\nA$60",
+      "once": true,
+      "actions": [
+        {
+          "op": "requireMoney",
+          "amount": 60,
+          "text": "The RSA course costs A$60. You have {money}."
+        },
+        {
+          "op": "money",
+          "amount": -60
+        },
+        {
+          "op": "flag",
+          "name": "rsa"
+        },
+        {
+          "op": "say",
+          "text": "RSA certificate unlocked. You now legally know when someone has had enough.",
+          "color": "#9ef01a"
+        }
+      ]
+    },
+    {
+      "key": "B",
+      "sprite": "pub",
+      "label": "Bar\n(drop a CV)",
+      "once": true,
+      "actions": [
+        {
+          "op": "requireCount",
+          "name": "cv",
+          "amount": 1,
+          "text": "No CVs left! Find a print shop."
+        },
+        {
+          "op": "count",
+          "name": "cv",
+          "amount": -1
+        },
+        {
+          "op": "count",
+          "name": "dropped",
+          "amount": 1
+        },
+        {
+          "op": "sayOne",
+          "color": "#ffe8a3",
+          "texts": [
+            "\"Just leave it there, mate.\" (There is a bin right there.)",
+            "\"Have you got your RSA?\"",
+            "\"We'll give you a call.\" They will not.",
+            "\"Manager's not in. Come back Thursday.\"",
+            "\"Any Australian experience?\" How would I have that?!",
+            "\"Cheers, we'll keep it on file.\" The file is a drawer full of CVs."
+          ]
+        }
+      ]
+    }
+  ],
+  "postcards": [
+    {
+      "tag": "ugly",
+      "text": "Walking into bar number nine with a sweaty stack of paper. The bartender was 19 and very confused."
+    },
+    {
+      "tag": "good",
+      "text": "A bartender I'd never met said \"keep going mate, someone will say yes\". He was right."
+    },
+    {
+      "tag": "good",
+      "text": "Walking home past the Opera House at midnight. No job yet, but what a city to be broke in."
+    }
+  ],
+  "goal": {
+    "sprite": "pub",
+    "label": "The bar that said yes",
+    "requires": [
+      {
+        "op": "requireCount",
+        "name": "dropped",
+        "amount": 5,
+        "text": "\"Mate, how many places have you tried?\" Drop your CV at 5 bars first ({count}/5)."
+      },
+      {
+        "op": "requireFlag",
+        "name": "rsa",
+        "text": "\"Love the energy. Got your RSA?\" You need the RSA certificate first."
+      },
+      {
+        "op": "requireFlag",
+        "name": "tfn",
+        "text": "\"What's your tax file number?\" Apply for a TFN at the tax office first."
+      }
+    ],
+    "requireMoney": 0,
+    "onReach": [],
+    "successText": "\"Can you start Friday?\" You've got a trial shift!"
+  }
+}

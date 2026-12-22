@@ -7,6 +7,7 @@ namespace AD
     /// and the big story/postcard cards. All built in code so there's nothing to wire up.
     public class UIManager : MonoBehaviour
     {
+        Text _extra;
         Text _money, _postcards, _chapter, _zone, _toast, _cardTitle, _cardBody, _cardHint;
         GameObject _toastPanel, _card, _hud;
         Image _cardPanel, _cardStripe, _fade;
@@ -38,6 +39,8 @@ namespace AD
             var hudPanel = Panel(_hud.transform, new Color(0, 0, 0, 0.45f), new Vector2(0, 1), new Vector2(30, -30), new Vector2(430, 150));
             _money = Label(hudPanel, "", 54, TextAnchor.MiddleLeft, new Vector2(24, -10), new Vector2(400, 70), Color.white);
             _postcards = Label(hudPanel, "", 30, TextAnchor.MiddleLeft, new Vector2(24, -80), new Vector2(400, 50), new Color(1f, 0.8f, 0.85f));
+            _extra = Label(hudPanel, "", 28, TextAnchor.UpperLeft, new Vector2(24, -135), new Vector2(400, 200), new Color(0.75f, 0.95f, 1f));
+            Shadow(_extra);
             _chapter = Label(_hud.transform, "", 30, TextAnchor.UpperRight, new Vector2(-30, -30), new Vector2(900, 50), Color.white, new Vector2(1, 1));
             Shadow(_chapter);
 
@@ -93,6 +96,7 @@ namespace AD
 
         public void SetHud(bool on) => _hud.SetActive(on);
         public void SetMoney(int money) => _targetMoney = money;
+        public void SetExtra(string text) => _extra.text = text ?? "";
         public void SetPostcards(int found, int total) => _postcards.text = total > 0 ? $"Postcards  {found} / {total}" : "";
 
         public void ShowZone(string name)
@@ -138,6 +142,7 @@ namespace AD
         public void HideCard() => _card.SetActive(false);
         public bool CardOpen => _card.activeSelf;
 
+        public float FadeAlpha => _fade.color.a;
         public void SetFade(float a) => _fade.color = new Color(0, 0, 0, Mathf.Clamp01(a));
 
         // ------------------------------------------------------------------ update

@@ -1,0 +1,312 @@
+{
+  "id": "seventy-bucks-a-night",
+  "number": 3,
+  "title": "Seventy Bucks a Night",
+  "currency": "AUD",
+  "startMoney": 450,
+  "coinValue": 5,
+  "brokeText": "Bondi ate your savings. Classic. Back to the station to try again.",
+  "intro": [
+    "Sydney. Straight off the plane and onto a train to Bondi Beach.",
+    "After Vietnam, everything felt shiny. And expensive. Very, very expensive.",
+    "First stop: a bed. Then find a real place to live, before the hostel eats every dollar I have."
+  ],
+  "outro": [
+    "Bondi. Postcard blue water, golden sand, and everyone in matching activewear.",
+    "A$70 a night for a bunk in a room with eleven strangers. A$7 for a coffee. Nobody walks, everybody \"trains\".",
+    "I was stressed. But standing on that sand, I knew I was exactly where I wanted to be.\n\nNow I just needed somewhere to actually live..."
+  ],
+  "zones": [
+    {
+      "from": 0,
+      "theme": "city",
+      "name": "Bondi Junction: the train from the airport",
+      "speed": 0,
+      "enterText": "Take the train to Bondi. Welcome to Sydney!"
+    },
+    {
+      "from": 24,
+      "theme": "bondi",
+      "name": "Bondi Beach: A$70 a night",
+      "speed": 0,
+      "enterText": "Welcome to Bondi! Check in at the hostel, then go and find a real place to live.",
+      "drain": {
+        "every": 12,
+        "requireFlag": "hostel",
+        "items": [
+          {
+            "amount": 7,
+            "text": "Flat white: A$7"
+          },
+          {
+            "amount": 70,
+            "text": "Another night at the hostel: A$70. For a bunk."
+          },
+          {
+            "amount": 16,
+            "text": "Acai bowl (for the photo): A$16"
+          },
+          {
+            "amount": 9,
+            "text": "Sunscreen, SPF 50+: A$9"
+          }
+        ]
+      }
+    }
+  ],
+  "blocks": [
+    {
+      "rows": [
+        "............",
+        ".P.......S..",
+        "############",
+        "############"
+      ]
+    },
+    {
+      "rows": [
+        "..c.c.c.....",
+        "..=====.....",
+        "............",
+        "............",
+        "........p...",
+        "############",
+        "############"
+      ]
+    },
+    {
+      "rows": [
+        "..............",
+        "..............",
+        "..O...........",
+        "##############",
+        "##############"
+      ]
+    },
+    {
+      "rows": [
+        ".......s......",
+        "..............",
+        "..c.c.c.......",
+        "..=====.......",
+        "..............",
+        ".........W....",
+        "##############",
+        "##############"
+      ]
+    },
+    {
+      "rows": [
+        "..............",
+        "..c.c.........",
+        ".====.........",
+        "..............",
+        ".......j...K..",
+        "###...########",
+        "###...########"
+      ]
+    },
+    {
+      "rows": [
+        "...M.........",
+        "..===........",
+        ".............",
+        ".......c.c...",
+        "......====...",
+        ".............",
+        "..L......j...",
+        "#############",
+        "#############"
+      ]
+    },
+    {
+      "rows": [
+        ".....s........",
+        "..............",
+        "..c.c.c.......",
+        "..=====.......",
+        "..............",
+        "...j.....p....",
+        "##############",
+        "##############"
+      ]
+    },
+    {
+      "rows": [
+        ".............",
+        ".c.c.........",
+        ".===.....M...",
+        "........===..",
+        ".............",
+        "....j........",
+        "#####..######",
+        "#####..######"
+      ]
+    },
+    {
+      "rows": [
+        "...............",
+        "...............",
+        "..........G....",
+        "###############",
+        "###############"
+      ]
+    }
+  ],
+  "enemies": [
+    {
+      "key": "j",
+      "sprite": "jogger",
+      "speed": 120,
+      "cost": 10,
+      "harmlessIf": "fitIn",
+      "friendlyText": "Love the leggings!",
+      "hitText": "\"Sorry babe, 5k PB attempt!\" A jogger in matching activewear knocks you flying. -A$10 in dropped change.",
+      "stompText": "Rest day!"
+    },
+    {
+      "key": "s",
+      "sprite": "seagull",
+      "fly": true,
+      "speed": 80,
+      "range": 160,
+      "cost": 8,
+      "hitText": "A seagull stole your chips. -A$8",
+      "stompText": "Squawk!"
+    },
+    {
+      "key": "p",
+      "sprite": "pigeon",
+      "speed": 40,
+      "cost": 0,
+      "hitText": "A pigeon. It judges your outfit.",
+      "stompText": "Coo!"
+    }
+  ],
+  "objects": [
+    {
+      "key": "S",
+      "sprite": "train_station",
+      "label": "Train to Bondi\nA$5",
+      "once": true,
+      "actions": [
+        {
+          "op": "requireMoney",
+          "amount": 5,
+          "text": "Not even A$5 for the train."
+        },
+        {
+          "op": "money",
+          "amount": -5
+        },
+        {
+          "op": "say",
+          "text": "A$5 for the train. In Vietnam that was lunch, dinner and a beer.",
+          "color": "#ffe8a3"
+        }
+      ]
+    },
+    {
+      "key": "O",
+      "sprite": "hostel",
+      "label": "Crazy Koala Hostel\nA$70 a night",
+      "once": true,
+      "actions": [
+        {
+          "op": "requireMoney",
+          "amount": 70,
+          "text": "A$70 a night and you have {money}. Ouch."
+        },
+        {
+          "op": "money",
+          "amount": -70
+        },
+        {
+          "op": "flag",
+          "name": "hostel"
+        },
+        {
+          "op": "say",
+          "text": "12-bed dorm, one working shower, someone snoring like a chainsaw. A$70. You need to get out of here fast.",
+          "color": "#ffb4a2"
+        }
+      ]
+    },
+    {
+      "key": "W",
+      "sprite": "smoothie",
+      "label": "Smoothie bowl\nA$19",
+      "once": false,
+      "actions": [
+        {
+          "op": "requireMoney",
+          "amount": 19,
+          "text": "A$19 for a smoothie bowl? Not today."
+        },
+        {
+          "op": "money",
+          "amount": -19
+        },
+        {
+          "op": "say",
+          "text": "It was mostly ice. You still posted it.",
+          "color": "#ffb4a2"
+        }
+      ]
+    },
+    {
+      "key": "L",
+      "sprite": "activewear",
+      "label": "Designer activewear\nA$120",
+      "once": true,
+      "actions": [
+        {
+          "op": "requireMoney",
+          "amount": 120,
+          "text": "Can't afford the leggings. The joggers can smell it."
+        },
+        {
+          "op": "money",
+          "amount": -120
+        },
+        {
+          "op": "flag",
+          "name": "fitIn"
+        },
+        {
+          "op": "say",
+          "text": "A$120 for leggings. But now the joggers treat you like one of their own.",
+          "color": "#ff9ecf"
+        }
+      ]
+    }
+  ],
+  "postcards": [
+    {
+      "tag": "bad",
+      "text": "Day one in the hostel. Someone's wet towel on my bed, someone else's noodles in my fridge spot."
+    },
+    {
+      "tag": "ugly",
+      "text": "Checking my bank app after three days in Bondi. I closed it and pretended I hadn't."
+    },
+    {
+      "tag": "good",
+      "text": "First swim at Bondi. Cold, salty, loud, beautiful. I laughed out loud in the water like an idiot."
+    }
+  ],
+  "goal": {
+    "sprite": "rental_house",
+    "label": "Rooms for rent\n(get out of the hostel!)",
+    "requires": [
+      {
+        "op": "requireFlag",
+        "name": "hostel",
+        "text": "You need a bed tonight. Check in at the hostel first."
+      }
+    ],
+    "requireMoney": 0,
+    "onReach": [],
+    "successText": "Enough hostel. Time to find a real place to live."
+  }
+}

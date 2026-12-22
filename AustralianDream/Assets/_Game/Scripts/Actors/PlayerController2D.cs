@@ -20,11 +20,16 @@ namespace AD
         public float coyoteTime = 0.1f;
         public float jumpBuffer = 0.12f;
         public float maxFall = 22f;
+        [Header("Sprint and drop")]
+        public float sprintMultiplier = 1.6f;
+        public float doubleTapTime = 0.3f;
+        public float dropTime = 0.35f;
 
         public float SpeedMultiplier { get; set; } = 1f;
         public bool Frozen { get; set; }
         public bool Grounded { get; private set; }
         public Vector2 Velocity => _rb.linearVelocity;
+        public bool Sprinting { get; private set; }
 
         Rigidbody2D _rb;
         BoxCollider2D _col;
@@ -37,6 +42,9 @@ namespace AD
         bool _jumping;
         Vector3 _squash = Vector3.one;
         int _groundMask;
+        Collider2D _groundCol;
+        float _lastDown = -9, _lastLeft = -9, _lastRight = -9, _dustT;
+        bool _tapSprint;
 
         public void Init(Sprite idle, Sprite[] walk, Sprite jump)
         {
@@ -60,6 +68,14 @@ namespace AD
             _groundMask = LayerMask.GetMask("Default");
         }
 
+        /// Swap the look (for example: hop on a motorbike). colliderWidth in tiles.
+        public void SetLook(Sprite idle, Sprite[] walk, Sprite jump, float colliderWidth = 0.9f)
+        {
+            _idle = idle; _walk = walk; _jump = jump;
+            _col.size = new Vector2(colliderWidth, 1.55f);
+            _sr.sprite = idle;
+        }
+
         public bool Invulnerable => _invuln > 0;
 
         void Update()
@@ -73,9 +89,25 @@ namespace AD
             _coyote = Grounded ? coyoteTime : _coyote - Time.deltaTime;
             _buffer = Controls.JumpPressed ? jumpBuffer : _buffer - Time.deltaTime;
 
+            // double tap down on a floating platform: drop through it
+            if (Controls.DownPressed)
+            {
+                if (Time.time - _lastDown < doubleTapTime && Grounded && _groundCol != null && _groundCol.usedByEffector)
+                    StartCoroutine(DropThrough(_groundCol));
+                _lastDown = Time.time;
+            }
+
             var v = _rb.linearVelocity;
             float input = _hurtLock > 0 ? 0 : Controls.Horizontal;
-            float target = input * runSpeed * SpeedMultiplier;
+
+            // sprint: hold Shift, or double tap a direction (lasts until you let go)
+            if (Controls.LeftPressed) { if (Time.time - _lastLeft < doubleTapTime) _tapSprint = true; _lastLeft = Time.time; }
+            if (Controls.RightPressed) { if (Time.time - _lastRight < doubleTapTime) _tapSprint = true; _lastRight = Time.time; }
+            if (Mathf.Abs(input) < 0.01f) _tapSprint = false;
+            Sprinting = Mathf.Abs(input) > 0.01f && (Controls.SprintHeld || _tapSprint);
+
+            float target = input * runSpeed * SpeedMultiplier * (Sprinting ? sprintMultiplier : 1f);
+            if (Sprinting && Grounded && (_dustT -= Time.deltaTime) <= 0) { _dustT = 0.12f; Fx.Dust(transform.position, 1); }
             float rate = (Mathf.Abs(target) > 0.01f ? accel : decel) * (Grounded ? 1 : airControl);
             v.x = Mathf.MoveTowards(v.x, target, rate * Time.deltaTime);
 
@@ -99,12 +131,23 @@ namespace AD
             Animate(v.x);
         }
 
+        System.Collections.IEnumerator DropThrough(Collider2D platform)
+        {
+            Physics2D.IgnoreCollision(_col, platform, true);
+            _rb.position += Vector2.down * 0.1f;
+            _rb.linearVelocity = new Vector2(_rb.linearVelocity.x, -3f);
+            Grounded = false;
+            yield return new WaitForSeconds(dropTime);
+            if (platform != null) Physics2D.IgnoreCollision(_col, platform, false);
+        }
+
         bool _wasGrounded;
         bool CheckGround()
         {
             if (_rb.linearVelocity.y > 0.1f) { _wasGrounded = false; return false; }
             var b = _col.bounds;
             bool g = false;
+            _groundCol = null;
             var hits = Physics2D.BoxCastAll(new Vector2(b.center.x, b.min.y + 0.1f), new Vector2(b.size.x * 0.9f, 0.1f), 0, Vector2.down, 0.12f, _groundMask);
             foreach (var hit in hits)
             {
@@ -112,7 +155,8 @@ namespace AD
                 if (hit.collider.GetComponent<Enemy2D>() != null) continue;
                 // one-way platforms only count when we are above them
                 if (hit.collider.usedByEffector && b.min.y < hit.collider.bounds.max.y - 0.15f) continue;
-                g = true; break;
+                if (Physics2D.GetIgnoreCollision(_col, hit.collider)) continue;
+                g = true; _groundCol = hit.collider; break;
             }
             if (g && !_wasGrounded)
             {

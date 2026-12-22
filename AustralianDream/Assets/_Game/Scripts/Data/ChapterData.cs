@@ -23,6 +23,9 @@ namespace AD
         public ObjectData[] objects;
         public PostcardData[] postcards;
         public GoalData goal;
+        public string vehicle;        // "" = on foot, "motorbike"
+        public HudItem[] hud;         // extra counters on screen, e.g. CVs dropped
+        public string cutsceneAfter;  // e.g. "flight-to-sydney"
 
         public string Money(int amount) => currency == "EUR" ? $"€{amount}" : $"A${amount}";
     }
@@ -40,7 +43,16 @@ namespace AD
     [Serializable] public class DrainData
     {
         public float every;       // seconds
+        public string requireFlag; // only drains once this flag is set (e.g. checked in at the hostel)
         public DrainItem[] items;
+    }
+
+    [Serializable] public class HudItem
+    {
+        public string label;
+        public string count;      // show a counter
+        public string flag;       // or show a tick when this flag is set
+        public int target;        // optional: "3 / 5"
     }
 
     [Serializable] public class DrainItem { public int amount; public string text; }
@@ -72,8 +84,11 @@ namespace AD
 
     [Serializable] public class ActionData
     {
-        // op: money | say | flag | count | requireMoney | requireFlag | requireNoFlag | requireCount
+        // op: money | say | sayOne | flag | count | loseUpTo | follower
+        //     requireMoney | requireFlag | requireNoFlag | requireCount
+        // Text can use {money} and {count} (the count named in "name").
         public string op;
+        public string[] texts;    // sayOne: a different line per visit
         public int amount;
         public string text;
         public string color;
@@ -90,6 +105,7 @@ namespace AD
         public string requireMoneyText;
         public string requireFlag;
         public string requireFlagText;
+        public ActionData[] requires;   // extra require* checks before you can finish
         public ActionData[] onReach;
         public string successText;
     }

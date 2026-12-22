@@ -9,6 +9,7 @@ namespace AD
         public GoalData goal;    // set for the chapter goal
         public bool used;
         public int visits;
+        public int order;        // nth object with this key, so identical shops say different things
 
         GameObject _prompt;
         GameObject _label;
@@ -93,6 +94,19 @@ namespace AD
     /// Runs the little "action lists" from the chapter JSON (pay money, show a line, set a flag...).
     public static class ActionRunner
     {
+        static string Fill(string text, ActionData a)
+        {
+            if (string.IsNullOrEmpty(text)) return text;
+            var gm = GameManager.I;
+            return text.Replace("{money}", gm.Chapter.Money(gm.State.money)).Replace("{count}", gm.State.GetCount(a.name).ToString());
+        }
+
+        static void Deny(ActionData a, string color = "#ffb4a2")
+        {
+            GameManager.I.Say(Fill(a.text, a), color);
+            Sfx.Play("deny", 0.3f);
+        }
+
         /// Returns false if a requirement failed (the rest of the list is skipped).
         public static bool Run(ActionData[] actions, Interactable source)
         {
@@ -105,21 +119,24 @@ namespace AD
                 switch (a.op)
                 {
                     case "money": gm.AddMoney(a.amount, at); break;
-                    case "say": gm.Say(a.text, a.color); Sfx.Play("talk", 0.3f); break;
-                    case "flag": st.SetFlag(a.name); break;
-                    case "count": st.AddCount(a.name, a.amount); break;
-                    case "requireMoney":
-                        if (st.money < a.amount) { gm.Say(a.text, "#ffb4a2"); Sfx.Play("deny", 0.3f); return false; }
+                    case "loseUpTo": gm.AddMoney(-Mathf.Min(st.money, a.amount), at); break;
+                    case "say": gm.Say(Fill(a.text, a), a.color); Sfx.Play("talk", 0.3f); break;
+                    case "sayOne":
+                        if (a.texts != null && a.texts.Length > 0)
+                        {
+                            int k = source != null ? source.visits + source.order : 0;
+                            gm.Say(Fill(a.texts[k % a.texts.Length], a), a.color);
+                            Sfx.Play("talk", 0.3f);
+                        }
                         break;
-                    case "requireFlag":
-                        if (!st.HasFlag(a.name)) { gm.Say(a.text, "#ffb4a2"); Sfx.Play("deny", 0.3f); return false; }
-                        break;
-                    case "requireNoFlag":
-                        if (st.HasFlag(a.name)) { gm.Say(a.text, "#ffe8a3"); return false; }
-                        break;
-                    case "requireCount":
-                        if (st.GetCount(a.name) < a.amount) { gm.Say(a.text, "#ffb4a2"); Sfx.Play("deny", 0.3f); return false; }
-                        break;
+                    case "flag": st.SetFlag(a.name); gm.RefreshHud(); break;
+                    case "count": st.AddCount(a.name, a.amount); gm.RefreshHud(); break;
+                    case "follower": gm.AddFollower(a.name); break;
+                    case "hide": if (source != null) source.GetComponent<SpriteRenderer>().enabled = false; break;
+                    case "requireMoney": if (st.money < a.amount) { Deny(a); return false; } break;
+                    case "requireFlag": if (!st.HasFlag(a.name)) { Deny(a); return false; } break;
+                    case "requireNoFlag": if (st.HasFlag(a.name)) { gm.Say(Fill(a.text, a), "#ffe8a3"); return false; } break;
+                    case "requireCount": if (st.GetCount(a.name) < a.amount) { Deny(a); return false; } break;
                     default: Debug.LogWarning($"Unknown action op '{a.op}'"); break;
                 }
             }

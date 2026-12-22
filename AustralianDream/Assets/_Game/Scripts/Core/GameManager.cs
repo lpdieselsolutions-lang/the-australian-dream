@@ -197,6 +197,16 @@ namespace AD
             _player = pgo.AddComponent<PlayerController2D>();
             var walk = new[] { "walk1", "walk2", "walk3", "walk2" }.Select(n => Resources.Load<Sprite>($"Sprites/player/{n}")).ToArray();
             _player.Init(Resources.Load<Sprite>("Sprites/player/idle"), walk, Resources.Load<Sprite>("Sprites/player/jump"));
+            if (Chapter.vehicle == "motorbike")
+            {
+                var ride = new[] { "bike1", "bike2", "bike3" }.Select(n => Resources.Load<Sprite>($"Sprites/player/{n}")).Where(s => s != null).ToArray();
+                if (ride.Length > 0)
+                {
+                    _player.SetLook(ride[0], ride, Resources.Load<Sprite>("Sprites/player/bike_jump") ?? ride[0], 1.5f);
+                    _player.runSpeed = 8.5f;
+                }
+            }
+            _followers.Clear();
             _player.Frozen = true;
 
             // camera
@@ -209,6 +219,7 @@ namespace AD
             // UI + zone look
             _ui.SetHud(true);
             _ui.SetChapter(Chapter, State.money, 0, _level.postcardCount);
+            RefreshHud();
             UpdateZone(true);
         }
 
@@ -244,7 +255,7 @@ namespace AD
 
         IEnumerator Fade(float to, float time)
         {
-            float from = to > 0.5f ? 0 : 1;
+            float from = _ui.FadeAlpha;
             for (float t = 0; t < time; t += Time.unscaledDeltaTime)
             {
                 _ui.SetFade(Mathf.Lerp(from, to, t / time));
@@ -277,7 +288,8 @@ namespace AD
             UpdateZone(false);
 
             // money slowly draining in some zones (rent, hostel nights...)
-            if (_zone?.drain != null && _zone.drain.every > 0 && _zone.drain.items != null && _zone.drain.items.Length > 0 && Playing)
+            if (_zone?.drain != null && _zone.drain.every > 0 && _zone.drain.items != null && _zone.drain.items.Length > 0 && Playing
+                && (string.IsNullOrEmpty(_zone.drain.requireFlag) || State.HasFlag(_zone.drain.requireFlag)))
             {
                 _drainClock += Time.deltaTime;
                 if (_drainClock >= _zone.drain.every)
@@ -312,7 +324,9 @@ namespace AD
                 var theme = Theme.Get(z.theme);
                 _cam.backgroundColor = theme.sky;
                 float camBase = _level.groundY + _cam.orthographicSize - 1.6f;
-                _bg.Setup(_cam, Art.Background(theme.background), _level.groundY, theme.bgGround, camBase);
+                var pic = Art.Background(theme.background);
+                if (pic == null && !string.IsNullOrEmpty(theme.fallback)) pic = Art.Background(theme.fallback);
+                _bg.Setup(_cam, pic, _level.groundY, theme.bgGround, camBase);
             }
             _ui.ShowZone(z.name);
             if (!force && _mode == Mode.Play) Say(z.enterText, "#ffe8a3", 5f);
@@ -382,9 +396,33 @@ namespace AD
             _mode = Mode.Play;
         }
 
+        public void RefreshHud()
+        {
+            if (Chapter?.hud == null || _ui == null) { _ui?.SetExtra(""); return; }
+            var lines = Chapter.hud.Select(h =>
+                !string.IsNullOrEmpty(h.flag) ? $"{h.label}  {(State.HasFlag(h.flag) ? "yes" : "not yet")}"
+                : h.target > 0 ? $"{h.label}  {State.GetCount(h.count)} / {h.target}"
+                : $"{h.label}  {State.GetCount(h.count)}");
+            _ui.SetExtra(string.Join("\n", lines));
+        }
+
+        readonly List<Follower> _followers = new();
+
+        public void AddFollower(string sprite)
+        {
+            if (_player == null || _followers.Any(f => f.name == sprite)) return;
+            var go = new GameObject(sprite);
+            go.transform.SetParent(_level.root, false);
+            go.transform.position = _player.transform.position;
+            var f = go.AddComponent<Follower>();
+            f.Init(_player.transform, Art.Get(sprite), 0.35f * (_followers.Count + 1));
+            _followers.Add(f);
+        }
+
         public void TryGoal(Interactable it)
         {
             var g = it.goal;
+            if (g.requires != null && !ActionRunner.Run(g.requires, it)) return;
             if (g.requireMoney > 0 && State.money < g.requireMoney)
             {
                 Say((g.requireMoneyText ?? "Not enough money yet.").Replace("{money}", Chapter.Money(State.money)), "#ffb4a2");
@@ -425,6 +463,9 @@ namespace AD
             Save.Unlocked = _chapterIndex + 2;
             if (Chapter.outro != null && Chapter.outro.Length > 0)
                 yield return Pages($"Chapter {Chapter.number} complete", Chapter.outro, "story");
+
+            if (!string.IsNullOrEmpty(Chapter.cutsceneAfter))
+                yield return Cutscenes.Play(Chapter.cutsceneAfter, _cam, _ui, () => ClearLevel());
 
             if (_chapterIndex + 1 < _chapters.Count) { yield return ChapterFlow(_chapterIndex + 1, true); yield break; }
 
