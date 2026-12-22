@@ -25,6 +25,7 @@ namespace AD
         public GoalData goal;
         public string vehicle;        // "" = on foot, "motorbike"
         public HudItem[] hud;         // extra counters on screen, e.g. CVs dropped
+        public string[] followers;    // riders/friends who are with you from the start
         public string cutsceneAfter;  // e.g. "flight-to-sydney"
 
         public string Money(int amount) => currency == "EUR" ? $"€{amount}" : $"A${amount}";

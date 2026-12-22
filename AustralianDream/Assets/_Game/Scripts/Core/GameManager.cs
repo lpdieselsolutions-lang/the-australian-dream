@@ -221,6 +221,7 @@ namespace AD
             _ui.SetChapter(Chapter, State.money, 0, _level.postcardCount);
             RefreshHud();
             UpdateZone(true);
+            if (Chapter.followers != null) foreach (var f in Chapter.followers) AddFollower(f);
         }
 
         void ClearLevel()
