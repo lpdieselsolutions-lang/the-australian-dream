@@ -10,12 +10,12 @@
   "brokeText": "Out of cash in the middle of Vietnam. Back to Saigon to start the ride again.",
   "intro": [
     "Thailand. Cambodia. Then Vietnam.\n\nI was having the time of my life.",
-    "In Ho Chi Minh City my best mate Jake and I bought motorbikes. Older than us, louder than us, and they broke down about once a day.",
+    "In Ho Chi Minh City I bought a motorbike. Older than me, louder than me, and it broke down about once a day.",
     "The plan: ride north, all the way up the country. Then Bali. Then, one day, Australia.",
     "Ride right. Space to jump, Shift to go full throttle."
   ],
   "outro": [
-    "Hanoi. Thousands of kilometres, four motorbikes, four mates, zero regrets.",
+    "Hanoi. Thousands of kilometres, four motorbikes, zero regrets.",
     "Then the plan fell apart. New rules meant I couldn't fly to Bali.\n\nThe only flight that worked was a last-minute one to Sydney. It cost me a fortune.",
     "So that was that. Australia, ready or not."
   ],
@@ -330,7 +330,7 @@
       "actions": [
         {
           "op": "say",
-          "text": "Jack and Sam! Two backpackers with bikes and the same crazy plan. \"Ride north together?\" Obviously. The four of us were a crew.",
+          "text": "Jack and Sam! Two backpackers with bikes and the same crazy plan. \"Ride north together?\" Obviously.",
           "color": "#9ef01a"
         },
         {
@@ -397,7 +397,7 @@
     },
     {
       "tag": "good",
-      "text": "Mui Ne. Jake and I met Jack and Sam over cheap beers on the beach. By the end of the night the four of us had a plan."
+      "text": "Mui Ne. Meeting Jack and Sam over cheap beers on the beach. By the end of the night we had a plan."
     },
     {
       "tag": "ugly",
