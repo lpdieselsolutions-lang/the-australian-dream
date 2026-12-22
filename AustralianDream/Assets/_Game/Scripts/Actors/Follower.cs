@@ -20,6 +20,7 @@ namespace AD
             _sr = gameObject.AddComponent<SpriteRenderer>();
             _sr.sprite = sprite;
             _sr.sortingOrder = 19;
+            GroundShadow.Attach(transform, 1.1f);
             _last = transform.position = target.position + Vector3.left * (1.5f + delay * 3);
             Fx.Burst(transform.position + Vector3.up, new Color(1f, 0.85f, 0.3f), 10, 4f);
         }

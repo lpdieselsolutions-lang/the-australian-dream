@@ -31,6 +31,13 @@ namespace AD
         void Update()
         {
             if (_taken || kind == PickupKind.Checkpoint) return;
+            var gm = GameManager.I;
+            if (kind == PickupKind.Coin && gm != null && gm.MagnetOn)
+            {
+                var target = gm.PlayerPos + Vector3.up * 0.8f;
+                if (Vector3.Distance(_base, target) < 5.5f)
+                    _base = Vector3.MoveTowards(_base, target, Time.deltaTime * (8f + 10f / Mathf.Max(0.5f, Vector3.Distance(_base, target))));
+            }
             float t = Time.time * 2.5f + _phase;
             transform.position = _base + Vector3.up * Mathf.Sin(t) * 0.12f;
             if (kind == PickupKind.Coin) transform.localScale = new Vector3(Mathf.Abs(Mathf.Cos(t * 0.8f)) * 0.8f + 0.2f, 1, 1);
@@ -45,9 +52,9 @@ namespace AD
             {
                 case PickupKind.Coin:
                     _taken = true;
-                    gm.AddMoney(gm.Chapter.coinValue, transform.position);
-                    Sfx.Play("coin", 0.35f);
-                    Fx.Burst(transform.position + Vector3.up * 0.4f, new Color(1f, 0.85f, 0.2f), 6, 3f);
+                    gm.CollectCoin(transform.position);
+                    Fx.Burst(transform.position + Vector3.up * 0.4f, new Color(1f, 0.85f, 0.2f), 10, 3.5f);
+                    Fx.Burst(transform.position + Vector3.up * 0.4f, new Color(1f, 1f, 0.85f), 4, 5f);
                     Destroy(gameObject);
                     break;
                 case PickupKind.Postcard:

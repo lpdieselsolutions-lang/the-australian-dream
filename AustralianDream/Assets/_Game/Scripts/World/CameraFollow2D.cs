@@ -97,6 +97,8 @@ namespace AD
             float k = Mathf.Floor((camX - bgX) / _width + 0.5f);
             float y = baseY + (cam.transform.position.y - camBaseY) * 0.85f;
             transform.position = new Vector3(bgX + k * _width, y, 10);
+            // mirror every other copy so the picture's left and right edges always meet cleanly
+            for (int i = 0; i < 3; i++) _copies[i].flipX = (((int)k + i - 1) & 1) != 0;
         }
     }
 }

@@ -19,6 +19,8 @@ namespace AD
         public float groundY;
         public Interactable goal;
         public int postcardCount;
+        public int coinCount;   // loose coins in the level
+        public int boxCoins;    // coins hidden in "?" boxes
 
         public char At(int col, int row) =>
             row < 0 || row >= height || col < 0 || col >= width ? '.' : rows[row][col];
@@ -92,8 +94,10 @@ namespace AD
             {
                 if (lv.At(c, lv.height - 1) != '#') continue;
                 var theme = Theme.Get(ZoneAt(ch, c).theme);
+                int above = 0;
+                for (int r = lv.height - 1; r >= 0 && lv.At(c, r) == '#'; r--) above++;
                 for (int d = 1; d <= 6; d++)
-                    Tile(tiles, TilePainter.Ground(theme, false, (c * 7 + d) % 4), new Vector2(c + 0.5f, -d + 0.5f));
+                    Tile(tiles, TilePainter.Terrain(theme, above + d - 1, c) ?? TilePainter.Ground(theme, false, (c * 7 + d) % 4), new Vector2(c + 0.5f, -d + 0.5f), above + d - 1);
             }
             // invisible walls so you can't walk off either end of the level
             foreach (float x in new[] { -0.5f, lv.width + 0.5f })
@@ -123,7 +127,13 @@ namespace AD
                     case 'P':
                         if (!spawnSet) { lv.spawn = bottom; spawnSet = true; }
                         break;
+                    case '?':
+                    case '!':
+                        Spawn<BumpBox>(things, "box", bottom).Init(k == '!', Art.TryGet(k == '!' ? "box_power" : "box_coin") ?? Art.TryGet("box_coin"), Art.TryGet("box_used"));
+                        if (k == '?') lv.boxCoins += BumpBox.CoinsPerBox;
+                        break;
                     case 'c':
+                        lv.coinCount++;
                         Spawn<Pickup>(things, "coin", bottom + Vector2.up * 0.1f).Init(PickupKind.Coin, Art.Get("coin"));
                         break;
                     case 'M':
@@ -172,7 +182,7 @@ namespace AD
             return go.AddComponent<T>();
         }
 
-        static void Tile(Transform parent, Sprite s, Vector2 center)
+        static void Tile(Transform parent, Sprite s, Vector2 center, int depth = 0)
         {
             var go = new GameObject("t");
             go.transform.SetParent(parent, false);
@@ -180,6 +190,8 @@ namespace AD
             var sr = go.AddComponent<SpriteRenderer>();
             sr.sprite = s;
             sr.sortingOrder = 2;
+            // deeper ground gets darker, so the level reads as solid earth instead of flat blocks
+            if (depth >= 3) { float k = Mathf.Max(0.55f, 1f - (depth - 2) * 0.09f); sr.color = new Color(k, k, k * 1.03f); }
         }
 
         static void MakeRun(Level lv, ChapterData ch, Transform parent, char kind, int row, int col, int len)
@@ -192,9 +204,16 @@ namespace AD
                 if (kind == '#')
                 {
                     bool surface = lv.At(c, row - 1) != '#';
-                    Tile(parent, TilePainter.Ground(theme, surface, (c * 31 + row * 17) % 4), new Vector2(c + 0.5f, bottom + 0.5f));
+                    int depth = 0;
+                    for (int r = row - 1; r >= 0 && lv.At(c, r) == '#'; r--) depth++;
+                    var sp = TilePainter.Terrain(theme, depth, c) ?? TilePainter.Ground(theme, surface, (c * 31 + row * 17) % 4);
+                    Tile(parent, sp, new Vector2(c + 0.5f, bottom + 0.5f), depth);
                 }
-                else Tile(parent, TilePainter.Plank(theme), new Vector2(c + 0.5f, bottom + 0.5f));
+                else
+                {
+                    int part = len == 1 ? 0 : i == 0 ? -1 : i == len - 1 ? 1 : 0;
+                    Tile(parent, TilePainter.PlankPart(part) ?? TilePainter.Plank(theme), new Vector2(c + 0.5f, bottom + 0.5f));
+                }
             }
 
             var go = new GameObject(kind == '#' ? "ground" : "platform");

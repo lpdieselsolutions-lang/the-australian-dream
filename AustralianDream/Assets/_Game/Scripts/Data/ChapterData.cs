@@ -85,7 +85,8 @@ namespace AD
 
     [Serializable] public class ActionData
     {
-        // op: money | say | sayOne | flag | count | loseUpTo | follower
+        // op: money | say | sayOne | flag | count | loseUpTo | follower | hide
+        //     power (name: speed | magnet | shield | random, amount: seconds)
         //     requireMoney | requireFlag | requireNoFlag | requireCount
         // Text can use {money} and {count} (the count named in "name").
         public string op;

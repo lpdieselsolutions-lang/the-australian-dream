@@ -38,7 +38,7 @@
     {
       "rows": [
         "...c.c.c.......",
-        "...=====.......",
+        ".?.=====.......",
         "...............",
         "...............",
         "..........S....",
@@ -74,10 +74,10 @@
     {
       "rows": [
         "....c.c.c.c.......",
-        "....=======.......",
+        "....=======...??..",
         "..................",
         "..................",
-        "..........I.......",
+        "..........I...C...",
         "##################",
         "##################"
       ]
@@ -185,6 +185,33 @@
           "op": "say",
           "text": "You sent an A$800 \"holding deposit\" to a landlord who is \"overseas for work\". The listing vanished. Scammed.",
           "color": "#ff6b6b"
+        }
+      ]
+    },
+    {
+      "key": "C",
+      "sprite": "power_speed",
+      "label": "Flat white\nA$5",
+      "once": false,
+      "actions": [
+        {
+          "op": "requireMoney",
+          "amount": 5,
+          "text": "Not even A$5 for a coffee. Rough."
+        },
+        {
+          "op": "money",
+          "amount": -5
+        },
+        {
+          "op": "power",
+          "name": "speed",
+          "amount": 10
+        },
+        {
+          "op": "say",
+          "text": "A proper flat white. Suddenly you can do anything.",
+          "color": "#ffe8a3"
         }
       ]
     }

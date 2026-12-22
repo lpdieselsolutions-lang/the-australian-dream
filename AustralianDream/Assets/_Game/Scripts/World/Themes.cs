@@ -16,6 +16,7 @@ namespace AD
         public Color body, bodyLight, bodyDark; // the ground underneath
         public Color plank, plankDark;          // floating platforms
         public bool bricks;                     // draw brick pattern in the body
+        public string terrain;                  // Resources/Terrain/<name>: painted ground strip (3 tiles tall)
 
         static Dictionary<string, Theme> _all;
 
@@ -33,56 +34,56 @@ namespace AD
             {
                 ["nl"] = new Theme
                 {
-                    background = "bg_nl", bgGround = 0.20f, sky = C("#8e9fa6"),
+                    terrain = "cobble", background = "bg_nl", bgGround = 0.20f, sky = C("#8e9fa6"),
                     top = C("#8a8478"), topLight = C("#b0a998"), topDark = C("#5e584f"),
                     body = C("#6b3f2e"), bodyLight = C("#8a5440"), bodyDark = C("#3e2419"),
                     plank = C("#8d5a3b"), plankDark = C("#4a2d1c"), bricks = true
                 },
                 ["vietnam"] = new Theme
                 {
-                    background = "bg_vietnam", bgGround = 0.12f, sky = C("#e8b77d"),
+                    terrain = "grass", background = "bg_vietnam", bgGround = 0.12f, sky = C("#e8b77d"),
                     top = C("#d9a066"), topLight = C("#f0c48a"), topDark = C("#a86b3c"),
                     body = C("#9c5a33"), bodyLight = C("#b8714a"), bodyDark = C("#5c321b"),
                     plank = C("#b5833f"), plankDark = C("#6b4520"), bricks = false
                 },
                 ["hcmc"] = new Theme
                 {
-                    background = "bg_hcmc", fallback = "bg_vietnam", bgGround = 0.12f, sky = C("#f2c58a"),
+                    terrain = "terracotta", background = "bg_hcmc", fallback = "bg_vietnam", bgGround = 0.12f, sky = C("#f2c58a"),
                     top = C("#8f8a80"), topLight = C("#b3ada0"), topDark = C("#5f5b54"),
                     body = C("#7a5a45"), bodyLight = C("#94705a"), bodyDark = C("#4a3426"),
                     plank = C("#b5833f"), plankDark = C("#6b4520"), bricks = true
                 },
                 ["muine"] = new Theme
                 {
-                    background = "bg_muine", fallback = "bg_vietnam", bgGround = 0.18f, sky = C("#9fd8ee"),
+                    terrain = "redsand", background = "bg_muine", fallback = "bg_vietnam", bgGround = 0.18f, sky = C("#9fd8ee"),
                     top = C("#d9773f"), topLight = C("#f0965a"), topDark = C("#a3532a"),
                     body = C("#b8602f"), bodyLight = C("#cf7845"), bodyDark = C("#7a3d1c"),
                     plank = C("#c9a46a"), plankDark = C("#7a5a30"), bricks = false
                 },
                 ["north"] = new Theme
                 {
-                    background = "bg_north", fallback = "bg_vietnam", bgGround = 0.12f, sky = C("#a9bcc4"),
+                    terrain = "grass", background = "bg_north", fallback = "bg_vietnam", bgGround = 0.12f, sky = C("#a9bcc4"),
                     top = C("#5f9e4a"), topLight = C("#86c264"), topDark = C("#3b6b2c"),
                     body = C("#6b5546"), bodyLight = C("#86705e"), bodyDark = C("#3e3128"),
                     plank = C("#8d6a43"), plankDark = C("#4f3a22"), bricks = false
                 },
                 ["bondi"] = new Theme
                 {
-                    background = "bg_bondi", fallback = "bg_suburb", bgGround = 0.18f, sky = C("#8fd3f4"),
+                    terrain = "beach", background = "bg_bondi", fallback = "bg_suburb", bgGround = 0.18f, sky = C("#8fd3f4"),
                     top = C("#e8cf8f"), topLight = C("#f7e3ad"), topDark = C("#b89c5c"),
                     body = C("#d4b46e"), bodyLight = C("#e6c987"), bodyDark = C("#9c8048"),
                     plank = C("#c98d52"), plankDark = C("#6b4520"), bricks = false
                 },
                 ["suburb"] = new Theme
                 {
-                    background = "bg_suburb", bgGround = 0.12f, sky = C("#8fd3f4"),
+                    terrain = "grass", background = "bg_suburb", bgGround = 0.12f, sky = C("#8fd3f4"),
                     top = C("#6fbf4a"), topLight = C("#9be06a"), topDark = C("#3f7f2a"),
                     body = C("#8a5a3c"), bodyLight = C("#a8714c"), bodyDark = C("#4f3020"),
                     plank = C("#c98d52"), plankDark = C("#6b4520"), bricks = false
                 },
                 ["city"] = new Theme
                 {
-                    background = "bg_city", bgGround = 0.12f, sky = C("#1d1b3a"),
+                    terrain = "concrete", background = "bg_city", bgGround = 0.12f, sky = C("#1d1b3a"),
                     top = C("#5c5f73"), topLight = C("#8589a3"), topDark = C("#2f3140"),
                     body = C("#3a3c4d"), bodyLight = C("#4d5066"), bodyDark = C("#1f2029"),
                     plank = C("#7a6a5a"), plankDark = C("#3a3029"), bricks = true
@@ -128,6 +129,38 @@ namespace AD
                 tex.SetPixel(x, y, c);
             }
             return Finish(tex, key);
+        }
+
+        static readonly Dictionary<string, Texture2D> Strips = new();
+
+        /// A tile cut from the theme's painted ground strip. depth 0 = walking surface,
+        /// 1 = just under it, 2+ = deep ground. Returns null if the theme has no strip.
+        public static Sprite Terrain(Theme t, int depth, int col)
+        {
+            if (string.IsNullOrEmpty(t.terrain)) return null;
+            if (!Strips.TryGetValue(t.terrain, out var tex))
+                Strips[t.terrain] = tex = Resources.Load<Texture2D>("Terrain/" + t.terrain);
+            if (tex == null) return null;
+            int band = Mathf.Min(depth, 2);
+            int cols = tex.width / S;
+            int c = ((col % cols) + cols) % cols;
+            string key = $"{t.terrain}_{band}_{c}";
+            if (Cache.TryGetValue(key, out var s)) return s;
+            s = Sprite.Create(tex, new Rect(c * S, tex.height - (band + 1) * S, S, S), new Vector2(0.5f, 0.5f), S, 0, SpriteMeshType.FullRect);
+            Cache[key] = s;
+            return s;
+        }
+
+        /// Rope-tied wooden plank platforms: part -1 = left end, 0 = middle, 1 = right end.
+        public static Sprite PlankPart(int part)
+        {
+            string name = part < 0 ? "plank_l" : part > 0 ? "plank_r" : "plank_m";
+            if (Cache.TryGetValue(name, out var s)) return s;
+            var sp = Resources.Load<Sprite>("Terrain/" + name);
+            if (sp == null) return null;
+            s = Sprite.Create(sp.texture, new Rect(0, 0, S, S), new Vector2(0.5f, 0.5f), S, 0, SpriteMeshType.FullRect);
+            Cache[name] = s;
+            return s;
         }
 
         public static Sprite Plank(Theme t)

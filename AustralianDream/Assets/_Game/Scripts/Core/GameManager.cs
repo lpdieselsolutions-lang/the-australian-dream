@@ -90,7 +90,13 @@ namespace AD
             _follow = _cam.GetComponent<CameraFollow2D>();
             if (_follow == null) _follow = _cam.gameObject.AddComponent<CameraFollow2D>();
             _bg = new GameObject("Background").AddComponent<Parallax>();
+            Look.Setup(_cam);
+            _haze = Haze.Create(_cam);
+            _weather = Weather.Create(_cam);
         }
+
+        Haze _haze;
+        Weather _weather;
 
         void Go(IEnumerator routine)
         {
@@ -141,7 +147,7 @@ namespace AD
             string hint = "Press Space to start";
             if (unlocked > 1)
             {
-                var list = string.Join("     ", _chapters.Take(unlocked).Select((c, i) => $"{i + 1}. {c.title}"));
+                var list = string.Join("     ", _chapters.Take(unlocked).Select((c, i) => $"{i + 1}. {c.title}" + (BestStars(c.id) > 0 ? $" ({BestStars(c.id)}/3 stars)" : "")));
                 hint = $"Space: continue     {list}";
             }
             _ui.ShowCard("A love letter to Australia", "The Australian Dream", hint, "title");
@@ -182,6 +188,7 @@ namespace AD
             ClearLevel();
             State = new GameState { money = Chapter.startMoney };
             _postcardsFound = 0;
+            ResetFun();
             _hasCheckpoint = false;
             _drainClock = 0; _drainIdx = 0;
             _zone = null;
@@ -229,6 +236,8 @@ namespace AD
             if (_level != null && _level.root != null) Destroy(_level.root.gameObject);
             _level = null;
             _player = null;
+            if (_weather != null) _weather.Set("");
+            Time.timeScale = 1;
             if (_follow != null) _follow.target = null;
         }
 
@@ -282,6 +291,7 @@ namespace AD
                 return;
             }
             if (_mode != Mode.Play || _player == null) return;
+            UpdateFun();
 
             // fell in a hole
             if (_player.transform.position.y < -4) Respawn();
@@ -328,6 +338,8 @@ namespace AD
                 var pic = Art.Background(theme.background);
                 if (pic == null && !string.IsNullOrEmpty(theme.fallback)) pic = Art.Background(theme.fallback);
                 _bg.Setup(_cam, pic, _level.groundY, theme.bgGround, camBase);
+                _haze.SetColor(theme.sky);
+                _weather.Set(z.theme);
             }
             _ui.ShowZone(z.name);
             if (!force && _mode == Mode.Play) Say(z.enterText, "#ffe8a3", 5f);
@@ -460,6 +472,7 @@ namespace AD
             CameraFollow2D.Shake(0.3f, 0.12f);
             Say(it.goal.successText, "#9ef01a", 3f);
             yield return new WaitForSeconds(2.2f);
+            yield return Tally();
 
             Save.Unlocked = _chapterIndex + 2;
             if (Chapter.outro != null && Chapter.outro.Length > 0)

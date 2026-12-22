@@ -7,9 +7,11 @@ namespace AD
     public static partial class Fx
     {
         static Sprite _px;
-        static Font _font;
+        static Font _font, _fontBody;
 
-        public static Font Font => _font != null ? _font : (_font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
+        /// Rubik (bold for headings and numbers, regular for reading text). Falls back to Unity's built-in font.
+        public static Font Font => _font != null ? _font : (_font = Resources.Load<Font>("Fonts/Rubik-Bold") ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
+        public static Font FontBody => _fontBody != null ? _fontBody : (_fontBody = Resources.Load<Font>("Fonts/Rubik-Regular") ?? Font);
 
         static Sprite Pixel()
         {
@@ -50,8 +52,8 @@ namespace AD
             tm.text = text;
             tm.font = Font;
             tm.GetComponent<MeshRenderer>().sharedMaterial = Font.material;
-            tm.fontSize = 48;
-            tm.characterSize = 0.06f;
+            tm.fontSize = 64;
+            tm.characterSize = 0.075f;
             tm.anchor = TextAnchor.MiddleCenter;
             tm.color = c;
             tm.GetComponent<MeshRenderer>().sortingOrder = 40;
@@ -59,6 +61,55 @@ namespace AD
             p.vel = new Vector2(0, 1.5f);
             p.life = 1.1f;
             p.text = tm;
+        }
+
+        /// Big punchy text that pops in with an overshoot, hangs, then floats away (combos, power-ups).
+        public static void PopText(string text, Vector3 at, Color c, float seconds = 1f)
+        {
+            var go = new GameObject("popText");
+            go.transform.position = at;
+            var outline = MakeText(go.transform, text, new Color(0.05f, 0.04f, 0.08f, 0.9f), 39, new Vector3(0.05f, -0.05f, 0));
+            var tm = MakeText(go.transform, text, c, 40, Vector3.zero);
+            var p = go.AddComponent<Pop>();
+            p.life = seconds;
+            p.texts = new[] { tm, outline };
+        }
+
+        static TextMesh MakeText(Transform parent, string text, Color c, int order, Vector3 offset)
+        {
+            var go = new GameObject("t");
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = offset;
+            var tm = go.AddComponent<TextMesh>();
+            tm.text = text;
+            tm.font = Font;
+            tm.GetComponent<MeshRenderer>().sharedMaterial = Font.material;
+            tm.fontSize = 64;
+            tm.characterSize = 0.06f;
+            tm.anchor = TextAnchor.MiddleCenter;
+            tm.color = c;
+            tm.GetComponent<MeshRenderer>().sortingOrder = order + 2;
+            return tm;
+        }
+
+        class Pop : MonoBehaviour
+        {
+            public float life;
+            public TextMesh[] texts;
+            float _t;
+            Color[] _base;
+
+            void Update()
+            {
+                if (_base == null) { _base = new Color[texts.Length]; for (int i = 0; i < texts.Length; i++) _base[i] = texts[i].color; }
+                _t += Time.unscaledDeltaTime;
+                float s = Ease.OutBack(Mathf.Clamp01(_t / 0.25f));
+                transform.localScale = Vector3.one * s;
+                if (_t > life * 0.6f) transform.position += Vector3.up * Time.unscaledDeltaTime * 1.5f;
+                float a = Mathf.Clamp01((life - _t) / (life * 0.4f));
+                for (int i = 0; i < texts.Length; i++) { var c = _base[i]; c.a *= a; texts[i].color = c; }
+                if (_t >= life) Destroy(gameObject);
+            }
         }
 
         class Particle : MonoBehaviour

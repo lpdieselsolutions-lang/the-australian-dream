@@ -29,6 +29,7 @@ namespace AD
             if (!d.fly) SnapToGround();
             _origin = transform.position;
             _t = Random.value * 10f;
+            if (!d.fly) GroundShadow.Attach(transform, size.x * 0.7f);
         }
 
         static RaycastHit2D Solid(Vector2 from, Vector2 dir, float dist)
@@ -93,6 +94,7 @@ namespace AD
                 player.Hurt(transform.position); // still bumps you, no cost
                 return;
             }
+            if (GameManager.I.TryShield(transform.position)) { player.Hurt(transform.position, false); KnockOut(); return; }
             player.Hurt(transform.position);
             if (data.cost > 0) GameManager.I.AddMoney(-data.cost, transform.position);
             GameManager.I.Say(data.hitText, "#ffb4a2");
@@ -106,7 +108,31 @@ namespace AD
             Fx.Burst(transform.position + Vector3.up * 0.5f, new Color(1, 1, 1, 0.9f), 10);
             Fx.FloatText(data.stompText, transform.position + Vector3.up * 1.6f, new Color(0.62f, 0.94f, 0.1f));
             CameraFollow2D.Shake(0.12f, 0.12f);
+            GameManager.I.OnStomp(transform.position);
             StartCoroutine(Squish());
+        }
+
+        /// Knocked away (by a box bump or a shield): spins off the screen, no reward.
+        public void KnockOut()
+        {
+            if (_dead) return;
+            _dead = true;
+            GetComponent<Collider2D>().enabled = false;
+            Sfx.Play("stomp", 0.3f);
+            StartCoroutine(Fly());
+        }
+
+        System.Collections.IEnumerator Fly()
+        {
+            var v = new Vector2(Random.Range(-3f, 3f), 10f);
+            for (float t = 0; t < 1.2f; t += Time.deltaTime)
+            {
+                v.y -= 30 * Time.deltaTime;
+                transform.position += (Vector3)(v * Time.deltaTime);
+                transform.Rotate(0, 0, 540 * Time.deltaTime);
+                yield return null;
+            }
+            Destroy(gameObject);
         }
 
         System.Collections.IEnumerator Squish()

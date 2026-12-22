@@ -70,7 +70,7 @@
     {
       "rows": [
         "...c.c.c......",
-        "...=====......",
+        "...=====....?.",
         "..............",
         "..............",
         "........X.....",
@@ -154,7 +154,7 @@
       "rows": [
         "..............",
         "..............",
-        ".......B......",
+        ".......B...C..",
         "##############",
         "##############"
       ]
@@ -315,6 +315,33 @@
             "\"Any Australian experience?\" How would I have that?!",
             "\"Cheers, we'll keep it on file.\" The file is a drawer full of CVs."
           ]
+        }
+      ]
+    },
+    {
+      "key": "C",
+      "sprite": "power_speed",
+      "label": "Flat white\nA$5",
+      "once": false,
+      "actions": [
+        {
+          "op": "requireMoney",
+          "amount": 5,
+          "text": "Not even A$5 for a coffee. Rough."
+        },
+        {
+          "op": "money",
+          "amount": -5
+        },
+        {
+          "op": "power",
+          "name": "speed",
+          "amount": 10
+        },
+        {
+          "op": "say",
+          "text": "A proper flat white. Suddenly you can do anything.",
+          "color": "#ffe8a3"
         }
       ]
     }

@@ -26,6 +26,11 @@ namespace AD
         public float dropTime = 0.35f;
 
         public float SpeedMultiplier { get; set; } = 1f;
+        /// Power-up speed boost (1 = none).
+        public float Boost { get; set; } = 1f;
+        /// Shows the shield bubble.
+        public bool ShieldOn { get; set; }
+        SpriteRenderer _bubble;
         public bool Frozen { get; set; }
         public bool Grounded { get; private set; }
         public Vector2 Velocity => _rb.linearVelocity;
@@ -66,6 +71,15 @@ namespace AD
             _sr.sprite = idle;
             _sr.sortingOrder = 20;
             _groundMask = LayerMask.GetMask("Default");
+            GroundShadow.Attach(transform, 1.1f);
+
+            var bub = new GameObject("Shield bubble");
+            bub.transform.SetParent(transform, false);
+            bub.transform.localPosition = new Vector3(0, 0.85f, 0);
+            _bubble = bub.AddComponent<SpriteRenderer>();
+            _bubble.sprite = UiArt.Oval();
+            _bubble.sortingOrder = 21;
+            _bubble.enabled = false;
         }
 
         /// Swap the look (for example: hop on a motorbike). colliderWidth in tiles.
@@ -106,14 +120,15 @@ namespace AD
             if (Mathf.Abs(input) < 0.01f) _tapSprint = false;
             Sprinting = Mathf.Abs(input) > 0.01f && (Controls.SprintHeld || _tapSprint);
 
-            float target = input * runSpeed * SpeedMultiplier * (Sprinting ? sprintMultiplier : 1f);
+            float target = input * runSpeed * SpeedMultiplier * Boost * (Sprinting ? sprintMultiplier : 1f);
+            if (Boost > 1 && Mathf.Abs(v.x) > 1 && (_dustT -= Time.deltaTime) <= 0) { _dustT = 0.06f; Fx.Burst(transform.position + Vector3.up * 0.8f, new Color(1f, 0.85f, 0.4f, 0.7f), 1, 1f); }
             if (Sprinting && Grounded && (_dustT -= Time.deltaTime) <= 0) { _dustT = 0.12f; Fx.Dust(transform.position, 1); }
             float rate = (Mathf.Abs(target) > 0.01f ? accel : decel) * (Grounded ? 1 : airControl);
             v.x = Mathf.MoveTowards(v.x, target, rate * Time.deltaTime);
 
             if (_buffer > 0 && _coyote > 0)
             {
-                v.y = Mathf.Sqrt(2 * gravity * jumpHeight);
+                v.y = Mathf.Sqrt(2 * gravity * jumpHeight * (Boost > 1 ? 1.15f : 1f));
                 _buffer = 0; _coyote = 0; _jumping = true;
                 _squash = new Vector3(0.75f, 1.3f, 1);
                 Sfx.Play("jump", 0.35f);
@@ -162,6 +177,7 @@ namespace AD
             {
                 _squash = new Vector3(1.3f, 0.75f, 1);
                 Fx.Dust(transform.position, 3);
+                GameManager.I?.OnLanded();
             }
             _wasGrounded = g;
             return g;
@@ -181,6 +197,16 @@ namespace AD
             _squash = Vector3.Lerp(_squash, Vector3.one, Time.deltaTime * 12f);
             float breathe = Grounded && Mathf.Abs(vx) < 0.3f ? 1 + Mathf.Sin(Time.time * 3f) * 0.02f : 1;
             _visual.localScale = new Vector3(_squash.x, _squash.y * breathe, 1);
+            if (_bubble != null)
+            {
+                _bubble.enabled = ShieldOn;
+                if (ShieldOn)
+                {
+                    float pulse = 1 + Mathf.Sin(Time.time * 5) * 0.05f;
+                    _bubble.transform.localScale = new Vector3(2.1f, 2.3f, 1) * pulse;
+                    _bubble.color = new Color(0.5f, 0.85f, 1f, 0.28f);
+                }
+            }
             _sr.color = _invuln > 0 && Mathf.Repeat(Time.time * 12, 1) < 0.5f ? new Color(1, 1, 1, 0.35f) : Color.white;
         }
 
@@ -193,7 +219,7 @@ namespace AD
             _squash = new Vector3(0.8f, 1.25f, 1);
         }
 
-        public void Hurt(Vector2 from)
+        public void Hurt(Vector2 from, bool painful = true)
         {
             _invuln = 1.4f;
             _hurtLock = 0.3f;
@@ -201,8 +227,12 @@ namespace AD
             if (dir == 0) dir = -1;
             _rb.linearVelocity = new Vector2(dir * 8f, 9f);
             _squash = new Vector3(1.2f, 0.8f, 1);
-            Sfx.Play("hurt", 0.4f);
-            CameraFollow2D.Shake(0.25f, 0.2f);
+            if (painful)
+            {
+                Sfx.Play("hurt", 0.4f);
+                CameraFollow2D.Shake(0.3f, 0.25f);
+                Fx.Burst(transform.position + Vector3.up, new Color(1f, 0.4f, 0.35f), 10, 5f);
+            }
         }
 
         public void Teleport(Vector2 pos)

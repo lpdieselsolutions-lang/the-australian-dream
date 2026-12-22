@@ -132,6 +132,7 @@ namespace AD
                     case "flag": st.SetFlag(a.name); gm.RefreshHud(); break;
                     case "count": st.AddCount(a.name, a.amount); gm.RefreshHud(); break;
                     case "follower": gm.AddFollower(a.name); break;
+                    case "power": gm.GivePower(string.IsNullOrEmpty(a.name) ? "random" : a.name, a.amount, source != null ? source.transform.position : gm.PlayerPos); break;
                     case "hide": if (source != null) source.GetComponent<SpriteRenderer>().enabled = false; break;
                     case "requireMoney": if (st.money < a.amount) { Deny(a); return false; } break;
                     case "requireFlag": if (!st.HasFlag(a.name)) { Deny(a); return false; } break;

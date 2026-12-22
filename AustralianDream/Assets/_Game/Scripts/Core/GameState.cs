@@ -21,7 +21,7 @@ namespace AD
     public static partial class Art
     {
         static readonly Dictionary<string, Sprite> Cache = new();
-        static readonly string[] Folders = { "buildings", "items", "enemies", "player" };
+        static readonly string[] Folders = { "buildings", "items", "enemies", "player", "ui" };
 
         public static Sprite Get(string name)
         {
@@ -39,6 +39,19 @@ namespace AD
             }
             Cache[name] = s;
             return s;
+        }
+
+        /// Like Get, but returns null (no placeholder, no warning) when the picture doesn't exist.
+        public static Sprite TryGet(string name)
+        {
+            if (string.IsNullOrEmpty(name)) return null;
+            if (Cache.TryGetValue(name, out var c)) return c;
+            foreach (var f in Folders)
+            {
+                var s = Resources.Load<Sprite>($"Sprites/{f}/{name}");
+                if (s != null) { Cache[name] = s; return s; }
+            }
+            return null;
         }
 
         /// A plain coloured block so a missing picture never breaks the level.

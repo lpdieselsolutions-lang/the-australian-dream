@@ -66,7 +66,7 @@
     {
       "rows": [
         "..c.c.c.....",
-        "..=====.....",
+        "..=====...?.",
         "............",
         "............",
         "........p...",
@@ -78,7 +78,7 @@
       "rows": [
         "..............",
         "..............",
-        "..O...........",
+        "..O....C......",
         "##############",
         "##############"
       ]
@@ -111,7 +111,7 @@
         "...M.........",
         "..===........",
         ".............",
-        ".......c.c...",
+        ".......c.c.?.",
         "......====...",
         ".............",
         "..L......j...",
@@ -123,7 +123,7 @@
       "rows": [
         ".....s........",
         "..............",
-        "..c.c.c.......",
+        "..c.c.c....!..",
         "..=====.......",
         "..............",
         "...j.....p....",
@@ -235,7 +235,7 @@
     {
       "key": "W",
       "sprite": "smoothie",
-      "label": "Smoothie bowl\nA$19",
+      "label": "Smoothie bowl\nA$19 (coin magnet)",
       "once": false,
       "actions": [
         {
@@ -248,8 +248,13 @@
           "amount": -19
         },
         {
+          "op": "power",
+          "name": "magnet",
+          "amount": 12
+        },
+        {
           "op": "say",
-          "text": "It was mostly ice. You still posted it.",
+          "text": "It was mostly ice. Somehow money now sticks to you.",
           "color": "#ffb4a2"
         }
       ]
@@ -277,6 +282,33 @@
           "op": "say",
           "text": "A$120 for leggings. But now the joggers treat you like one of their own.",
           "color": "#ff9ecf"
+        }
+      ]
+    },
+    {
+      "key": "C",
+      "sprite": "power_speed",
+      "label": "Flat white\nA$5",
+      "once": false,
+      "actions": [
+        {
+          "op": "requireMoney",
+          "amount": 5,
+          "text": "Not even A$5 for a coffee. Rough."
+        },
+        {
+          "op": "money",
+          "amount": -5
+        },
+        {
+          "op": "power",
+          "name": "speed",
+          "amount": 10
+        },
+        {
+          "op": "say",
+          "text": "A proper flat white. Suddenly you can do anything.",
+          "color": "#ffe8a3"
         }
       ]
     }
